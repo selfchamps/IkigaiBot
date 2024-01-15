@@ -1,0 +1,76 @@
+from aiogram import F, Router
+from aiogram.types import Message
+
+import services.cache_helpers
+from keyboards.reply_keyboards import pay_btn
+from services.api_service import api
+from services.misc.pass_generator import get_pass
+from database.cache.storage import cache
+
+router = Router()
+
+
+@router.message(F.contact)
+# async def contact_handler(message: Message):
+#     chat_id = message.chat.id
+#     password = get_pass()
+#     username = f"user_{message.from_user.id}"
+#     response = api.post('users', {
+#         "username": username,
+#         "password": password,
+#         "email": "",
+#         "date_of_birth": "2023-10-19",
+#         "bot_id": 2,
+#         "user_data": {"step": 4, "day": 1, "lives": 3, "freezing": 3, "tariff": None, "status": 1, "answer": {}}
+#     })
+#     if response:
+#         user_data = api.get('user_data', {'user_id': response["id"]})['results'][0]['data']
+#         cache.jset(key=chat_id, value=user_data)
+#         await message.answer(text=f'{user_data}')
+#
+#     await message.answer(text=response.__str__())  # удалить после тестирования
+#     await message.answer(text=f'Поздравляю, вы зарегистрированы!👏 '
+#                               f'\n🪪<i>ЛОГИН:</i> <b>{username}</b>,'
+#                               f'\n🔑<i>ПАРОЛЬ</i>: <b>{password}</b>'
+#                               f'\nдля входа на площадку selfchamps.com.',
+#                          reply_markup=pay_btn('Перейти к оплате💵'))
+#     await message.delete()
+
+
+async def contact_handler(message: Message):
+    chat_id = message.chat.id
+    phone = message.contact.phone_number
+    password = get_pass()
+    username = f"user_{message.from_user.id}"
+
+    print(phone)
+
+    # Обновляем статус пользователя
+    user_data = services.cache_helpers.get_user_data(chat_id=chat_id)
+    user_data.update({'status': 1})
+
+    response = api.post('users', {
+        "username": username,
+        "password": password,
+        "email": "",
+        "date_of_birth": "2023-10-19",
+        "phone": phone,
+        "chat_id": chat_id,
+        "bot_id": 2, # Default value for this bot
+        "user_data": user_data
+    })
+    if response:
+        user_data = api.get('user_data', {'user_id': response["id"]})['results'][0]['data']
+        cache.jset(key=chat_id, value=user_data)
+        await message.answer(text=f'{user_data}')
+
+    await message.answer(text=response.__str__())  # удалить после тестирования
+    await message.answer(text=f'Поздравляю, вы зарегистрированы!👏'
+                              f'\n'
+                              f'\n🪪<i>ЛОГИН:</i> <b>{username}</b>'
+                              f'\n🔑<i>ПАРОЛЬ</i>: <b>{password}</b>'
+                              f'\n'
+                              f'\nДля входа в личный кабинет selfchamps.com '
+                              f'используй вышеуказанные логин и пароль.',
+                         reply_markup=pay_btn('Перейти к оплате💵'))
+    await message.delete()
