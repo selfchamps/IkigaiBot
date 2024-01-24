@@ -51,10 +51,20 @@ def get_deadline_time(task_id: int | str) -> str:
     """Функция возвращает время отведенное на выполнение задания"""
     return cache.jget(key='bot')['data']['tasks'][task_id]['deadline']
 
+
 def get_list_chat_id() -> list:
     """Функция возвращает список chat_id всех пользователей"""
     list_keys = cache.jkeys()
     return [item for item in list_keys if item != 'bot']
+
+
+def get_bot_data():
+    return cache.jget(key='bot')['data']
+
+
+def get_user_day(chat_id: int) -> str:
+    """Возвращает текущий день прохождения марафона для пользователя"""
+    return cache.jget(key=chat_id)["day"]
 
 
 def set_new_user_data(chat_id) -> None:
@@ -72,10 +82,6 @@ def set_new_user_data(chat_id) -> None:
                    "answers": {},
                    "max_step": max_step
                })
-
-
-def get_bot_data():
-    return cache.jget(key='bot')['data']
 
 
 ParamValue = Literal["like", "dislike"]
