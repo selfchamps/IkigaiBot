@@ -67,6 +67,17 @@ def get_user_day(chat_id: int) -> str:
     return cache.jget(key=chat_id)["day"]
 
 
+def get_list_day_tasks(chat_id: int) -> list:
+    """Функция возвращает список заданий на текущий день прохождения марафона для конкретного пользователя"""
+
+    # Текущий день прохождения марафона
+    day = get_user_day(chat_id=chat_id)
+    # Список заданий на текущий день
+    list_day_tasks = cache.jget(key="bot")["data"]["days"][f"{day}"]["tasks"]
+
+    return list_day_tasks
+
+
 def set_new_user_data(chat_id) -> None:
     """Добавляет данные нового пользователя в кэш"""
     max_step = get_max_step()
