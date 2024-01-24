@@ -78,6 +78,12 @@ def get_list_day_tasks(chat_id: int) -> list:
     return list_day_tasks
 
 
+def get_day_data(day_id: str) -> dict:
+    """Возвращает информацию по идентификатору дня"""
+    bot_data = get_bot_data()
+    return bot_data['days'][f'{day_id}']
+
+
 def set_new_user_data(chat_id) -> None:
     """Добавляет данные нового пользователя в кэш"""
     max_step = get_max_step()
