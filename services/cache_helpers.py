@@ -81,7 +81,9 @@ def get_list_day_tasks(chat_id: int) -> list:
 def get_day_data(day_id: str) -> dict:
     """Возвращает информацию по идентификатору дня"""
     bot_data = get_bot_data()
-    return bot_data['days'][f'{day_id}']
+    day_data = bot_data['days'][f'{day_id}']
+
+    return day_data
 
 
 def get_task_by_id(task_id, lang: str = 'ru') -> str:
