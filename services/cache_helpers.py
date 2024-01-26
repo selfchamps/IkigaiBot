@@ -91,6 +91,14 @@ def get_task_by_id(task_id, lang: str = 'ru') -> str:
     return get_bot_data()['tasks'][task_id]['text'][lang]
 
 
+def get_day_data_by_chat_id(chat_id: int) -> dict:
+    """Функция возвращает словарь данных с информацией о дне прохождения марафона"""
+    day = get_user_day(chat_id=chat_id)
+    day_data = get_day_data(day_id=day)
+
+    return day_data
+
+
 def set_new_user_data(chat_id) -> None:
     """Добавляет данные нового пользователя в кэш"""
     max_step = get_max_step()
