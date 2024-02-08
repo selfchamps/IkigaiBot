@@ -8,6 +8,21 @@ def get_user_data(chat_id: int) -> dict:
     return cache.jget(key=chat_id)
 
 
+def get_user_login(chat_id: int) -> int:
+    """Функция login пользователя"""
+    return cache.jget(key=chat_id)['login']
+
+
+def get_user_pass(chat_id: int) -> int:
+    """Функция password пользователя"""
+    return cache.jget(key=chat_id)['pass']
+
+
+def get_user_lives(chat_id: int) -> int:
+    """Функция возвращает количество пользователя"""
+    return cache.jget(key=chat_id)['lives']
+
+
 def get_user_status(chat_id: int) -> int:
     """Функция возвращает статус пользователя"""
     return cache.jget(key=chat_id)['status']
