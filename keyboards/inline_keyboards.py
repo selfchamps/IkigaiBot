@@ -16,12 +16,19 @@ def get_mian_kb() -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
+def answer_btn(callback) -> InlineKeyboardButton:
+    """Answer question button """
+    answer_btn = InlineKeyboardButton(text='Ответить', callback_data=callback)
+    return answer_btn
+
+
 def get_like_kb(task_id) -> InlineKeyboardMarkup:
     """Keyboard of likes and dislikes"""
     builder = InlineKeyboardBuilder()
     builder.add(
         InlineKeyboardButton(text='👍', callback_data=MyCallback(action='like', data=task_id).pack()),
-        InlineKeyboardButton(text='👎', callback_data=MyCallback(action='dislike', data=task_id).pack())
+        InlineKeyboardButton(text='👎', callback_data=MyCallback(action='dislike', data=task_id).pack()),
+        answer_btn(callback='answer')
     )
     builder.adjust(2)
     return builder.as_markup()
