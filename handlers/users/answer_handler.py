@@ -3,7 +3,9 @@ import logging
 from datetime import datetime
 
 from aiogram import Router, F
-from aiogram.types import Message
+from aiogram.fsm.context import FSMContext
+from aiogram.types import Message, CallbackQuery, InlineKeyboardButton
+from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from database.cache.storage import cache
 from services.cache_helpers import get_user_status, get_dispatch_time, get_user_data
@@ -56,3 +58,18 @@ async def answer_edit_again(message: Message):
         text='Вы уже выполнили это задание, если вы хотите отредактировать свой ответ, тогда найдите его в ленте и '
              'нажмте "Редактировать" или ✏️'
     )
+
+
+@router.callback_query(F.data == 'answer')
+async def write_answer(callback: CallbackQuery, state: FSMContext):
+    msg_id = callback.message.message_id
+    task_text = callback.message.text
+    task_text_html = callback.message.html_text
+    entities = callback.message.entities
+    task_id = entities[0].extract_from(task_text)
+
+    await callback.message.answer(text='Напишите свой ответ.')
+
+    await state.update_data(
+        {'msg_id': msg_id, 'task_id': task_id, 'task_text': task_text, 'task_text_html': task_text_html})
+    await state.set_state(SendTaskState.answer)
