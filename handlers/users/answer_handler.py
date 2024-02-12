@@ -8,7 +8,12 @@ from aiogram.types import Message, CallbackQuery, InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from database.cache.storage import cache
-from services.cache_helpers import get_user_status, get_dispatch_time, get_user_data
+from keyboards.reply_keyboards import get_support_kb
+from loader import bot
+from services.cache_helpers import get_user_data, get_bot_data
+from services.misc.my_callback_data import MyCallback, TaskCallback
+from states.user import AnswerState
+from states.user_data_state import UserSupportState
 
 router = Router()
 
@@ -52,6 +57,7 @@ async def answer_again(message: Message):
              'нажмте "Редактировать" или ✏️'
     )
 
+
 @router.message(F.reply_to_message.text.find('✏️✅ Задание №') == 0)
 async def answer_edit_again(message: Message):
     await message.answer(
@@ -72,4 +78,36 @@ async def write_answer(callback: CallbackQuery, state: FSMContext):
 
     await state.update_data(
         {'msg_id': msg_id, 'task_id': task_id, 'task_text': task_text, 'task_text_html': task_text_html})
-    await state.set_state(SendTaskState.answer)
+    await state.set_state(AnswerState.answer)
+
+
+@router.message(AnswerState.answer)
+async def ok(message: Message, state: FSMContext):
+    await message.answer(text="Ваш ответ принят!")
+
+    chat_id = message.chat.id
+    data = await state.get_data()
+    task_text = data['task_text']
+    task_text_html = data['task_text_html']
+    text_answer = message.text
+    task_text_id = data['msg_id']
+
+    # TODO вынести блок try except в отдельную функцию
+    try:
+        logging.info(msg=task_text)
+        task_id = data['task_id']
+        await message.answer(text=f"Ответ на задание номер: {task_id}, принят!")
+
+        user_data = get_user_data(chat_id=chat_id)
+        user_data['answers'].update({task_id: text_answer})
+        await message.answer(text=json.dumps(user_data, ensure_ascii=False, indent=4))
+        cache.jset(key=chat_id, value=user_data)
+
+        # смена статуса (отмечает галочкой сообщения на которые был получен ответ)
+        await bot.edit_message_text(chat_id=chat_id, text=f"\U00002705 {task_text_html}", message_id=str(task_text_id))
+    except TypeError as _ex:
+        # TODO сделать отправку сообщений об ошибке администратору
+        await message.answer(text="Что-то пошло не так!")
+        logging.exception(_ex)
+
+    await state.clear()
