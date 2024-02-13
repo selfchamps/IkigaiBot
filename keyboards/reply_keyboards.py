@@ -68,3 +68,12 @@ def pay_btn(text: str) -> ReplyKeyboardMarkup:
         KeyboardButton(text=text),
     )
     return builder.as_markup(resize_keyboard=True, one_time_keyboard=True)
+
+
+def cancel_btn() -> ReplyKeyboardMarkup:
+    """Cancel button"""
+    builder = ReplyKeyboardBuilder()
+    builder.row(
+        KeyboardButton(text='Отмена')
+    )
+    return builder.as_markup(resize_keyboard=True, one_time_keyboard=True)
