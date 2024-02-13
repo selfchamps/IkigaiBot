@@ -6,7 +6,7 @@ def get_main_menu_keyboard() -> ReplyKeyboardMarkup:
     """Main menu keyboard"""
     builder = ReplyKeyboardBuilder()
     builder.row(
-        KeyboardButton(text="Информация ℹ️"),
+        KeyboardButton(text="Профиль 👤"),
         KeyboardButton(text="Настройки ⚙️"),
         KeyboardButton(text="Поддержка ⁉️"),
     )
@@ -19,8 +19,7 @@ def get_settings_kb() -> ReplyKeyboardMarkup:
     builder = ReplyKeyboardBuilder()
     builder.row(
         KeyboardButton(text="Часовой пояс 📍", request_location=True, one_time_keyboard=True),
-        KeyboardButton(text="Смена пароля 🔑"),
-        KeyboardButton(text="В главное меню 🔙"),
+        KeyboardButton(text="В главное меню ⬅️"),
     )
     builder.adjust(1)
     return builder.as_markup(resize_keyboard=True, one_time_keyboard=True)
@@ -30,9 +29,11 @@ def get_info_kb() -> ReplyKeyboardMarkup:
     """Information menu keyboard"""
     builder = ReplyKeyboardBuilder()
     builder.row(
+        KeyboardButton(text="Личный кабинет 🪪"),
+        KeyboardButton(text="Колесо баланса 🎡"),
         KeyboardButton(text="Жизни ❤️"),
         KeyboardButton(text="Мои ответы 💬"),
-        KeyboardButton(text="В главное меню 🔙"),
+        KeyboardButton(text="В главное меню ⬅️"),
     )
     builder.adjust(1)
     return builder.as_markup(resize_keyboard=True, one_time_keyboard=True)
@@ -44,7 +45,7 @@ def get_support_kb() -> ReplyKeyboardMarkup:
     builder.row(
         KeyboardButton(text="Сообщить о проблеме 😱‍"),
         KeyboardButton(text="Поделиться идеей 💡"),
-        KeyboardButton(text="В главное меню 🔙")
+        KeyboardButton(text="В главное меню ⬅️")
     )
     builder.adjust(1)
     return builder.as_markup(resize_keyboard=True, one_time_keyboard=True)
