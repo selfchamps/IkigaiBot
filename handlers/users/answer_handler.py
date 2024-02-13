@@ -111,3 +111,35 @@ async def ok(message: Message, state: FSMContext):
         logging.exception(_ex)
 
     await state.clear()
+
+
+@router.message(F.text == 'Мои ответы 💬')
+async def my_answers(message: Message):
+    tasks = get_bot_data()['tasks']
+    message_id = message.message_id
+    chat_id = message.from_user.id
+    user_answers = get_user_data(chat_id=chat_id)['answers']
+
+    if user_answers == {}:
+        await message.answer(text="Вы еще не ответили ни на одно задание. 🤷")
+    else:
+        for key, value in user_answers.items():
+            task = tasks[f'{key}']['text']['ru'][:35]
+
+            builder = InlineKeyboardBuilder()
+            builder.add(
+
+                InlineKeyboardButton(text='Редактировать',
+                                     callback_data=MyCallback(action='edit', data=str(key)).pack()),
+            )
+
+            builder2 = InlineKeyboardBuilder()
+            builder2.add(
+                InlineKeyboardButton(text=f'Полный текст',
+                                     callback_data=TaskCallback(action='view', data=str(key)).pack()),
+            )
+
+            await message.answer(text=f"Задание №{key}\n {task}...", reply_markup=builder2.as_markup(),
+                                 disable_notification=True)
+            await message.answer(text=f'{value}. Задание ! №{key}', reply_markup=builder.as_markup(),
+                                 disable_notification=True)
