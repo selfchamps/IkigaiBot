@@ -61,6 +61,7 @@ async def contact_handler(message: Message):
     })
     if response:
         user_data = api.get('user_data', {'user_id': response["id"]})['results'][0]['data']
+        user_data.update({'login': username, 'pass': password})  # Добовляет в кэш логин и пароль
         cache.jset(key=chat_id, value=user_data)
         await message.answer(text=f'{user_data}')
 
