@@ -60,3 +60,10 @@ def redirect_account_btn() -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.add(InlineKeyboardButton(text='Перейти в ЛК', url='http://sunriser.ru/accounts/login/'))
     return builder.as_markup()
+
+
+def redirect_wheel_btn() -> InlineKeyboardMarkup:
+    """Redirect to balance wheel"""
+    builder = InlineKeyboardBuilder()
+    builder.add(InlineKeyboardButton(text='Перейти к колесу баланса', url='http://sunriser.ru/wheel/'))
+    return builder.as_markup()
