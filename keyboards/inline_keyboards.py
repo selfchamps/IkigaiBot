@@ -53,3 +53,10 @@ def pay_btn(btn_text: str) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.add(InlineKeyboardButton(text=btn_text, callback_data="pay"))
     return builder.as_markup()
+
+
+def redirect_account_btn() -> InlineKeyboardMarkup:
+    """Redirect to account"""
+    builder = InlineKeyboardBuilder()
+    builder.add(InlineKeyboardButton(text='Перейти в ЛК', url='http://sunriser.ru/accounts/login/'))
+    return builder.as_markup()
