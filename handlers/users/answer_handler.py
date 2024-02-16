@@ -147,27 +147,3 @@ async def my_answers(message: Message):
                                  disable_notification=True)
             await message.answer(text=f'{value}. Задание ! №{key}', reply_markup=builder.as_markup(),
                                  disable_notification=True)
-
-
-# Функция заглушка для пункта меню "Сообщить о проблеме"
-@router.message(UserSupportState.trouble)
-async def question_in_support(message: Message, state: FSMContext):
-    if message.text == 'Отмена':
-        await message.answer(text='Вы отменили действие.', reply_markup=get_support_kb())
-    else:
-        await message.answer(text='Ваше обращение приянто, свяжемся с вами в ближайшее время.',
-                             reply_markup=get_support_kb())
-        # Здесть должен быть код
-    await state.clear()
-
-
-@router.message(UserSupportState.idea)
-async def question_in_support(message: Message, state: FSMContext):
-    if message.text == 'Отмена':
-        await message.answer(text='Вы отменили действие.', reply_markup=get_support_kb())
-    else:
-        await message.answer(
-            text='Благодарим Вас за обращение! Ваши идеи, предложения и замечания для нас очень важны и не останутся без внимания.',
-            reply_markup=get_support_kb())
-        # Здесть должен быть код
-    await state.clear()
