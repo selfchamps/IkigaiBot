@@ -127,7 +127,11 @@ def set_new_user_data(chat_id) -> None:
                    "tariff": None,
                    "tz": None,
                    "answers": {},
-                   "max_step": max_step
+                   "max_step": max_step,
+                   "login": None,
+                   "pass": None,
+                   "troubles": {},
+                   "ideas": {}
                })
 
 
