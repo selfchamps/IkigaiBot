@@ -35,13 +35,24 @@ async def command_start_handler(message: Message) -> None:
     text = get_description_step(step=user_step, lang="ru")
     audio_path = get_audio_path(step=user_step)
 
-    await message.answer(
-        text=text.format(name=first_name if first_name else 'Гость')
-        if user_step == 1 else text.format(prompt=hlink(title='подсказка', url='https://telegra.ph/Xeon-09-26')),
-        disable_web_page_preview=True,
-        parse_mode="HTML",
-        reply_markup=reg_btn(btn_text="Регистрация") if user_step == 6 else next_btn(btn_text="Далее ⏩️")
-    )
+    if user_status == 1:
+        await message.answer(text='Вы успешно прошли регистрацю, чтобы начать путешествие нужно нажать кнопку'
+                                  ' "Перейти к оплате💵", выберить тариф и оплатить его.',
+                             reply_markup=pay_btn('Перейти к оплате💵'))
+
+    elif user_status == 2:
+        weekday = datetime.now().weekday()  # доработать
+        delta_weekdays = get_delta_weekday(weekday=weekday, start_point=5)
+        await message.answer(text=f'Количество дней до начала путешествия: {delta_weekdays}')
+
+    elif user_status == 3:
+        day_data = get_day_data_by_chat_id(chat_id=chat_id)
+        print(day_data)
+
+        await message.answer(text=day_data['name']['ru'])
+        # TODO добавить в бд информацию о днях и ссылку на изображение
+        # await bot.send_photo(chat_id=chat_id, photo=' ', caption=day_data['planet']['ru'])
+
     else:
         print(user_status)
         await message.answer(
