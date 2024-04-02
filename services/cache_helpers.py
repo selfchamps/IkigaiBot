@@ -45,6 +45,12 @@ def get_description_step(step: str | int, lang) -> str:
     return description_data
 
 
+def get_audio_path(step: str | int) -> str | None:
+    """Метод возворащает путь к аудио файлу, либо None"""
+    audio_path = cache.jget(key='bot')['data']['intro'][f'{step}']['audio_url']
+    return audio_path
+
+
 # TODO изменит функцию после изменения структуры данных
 def get_user_step(chat_id: int) -> int:
     """Возвращает текущий шаг польщователя"""
@@ -93,7 +99,7 @@ def get_list_day_tasks(chat_id: int) -> list:
     return list_day_tasks
 
 
-def get_day_data(day_id: str) -> dict:
+def get_day_data(day_id: int) -> dict:
     """Возвращает информацию по идентификатору дня"""
     bot_data = get_bot_data()
     day_data = bot_data['days'][f'{day_id}']
@@ -170,4 +176,6 @@ def next_previous(chat_id: int, value: ButtonValue) -> None:
     # elif value == 'next' and user_data['step'] < user_data['max_step']:
     elif value == 'next' and user_data['step'] < len(bot_data['data']['intro']):
         user_data['step'] += 1
+
+    # user_data['step'] += 1 if value == 'next' else -1
     cache.jset(key=chat_id, value=user_data)
