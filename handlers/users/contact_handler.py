@@ -71,7 +71,7 @@ async def contact_handler(message: Message):
                               f'\n🪪<i>ЛОГИН:</i> <b>{username}</b>'
                               f'\n🔑<i>ПАРОЛЬ</i>: <b>{password}</b>'
                               f'\n'
-                              f'\nДля входа в личный кабинет selfchamps.com '
-                              f'используй вышеуказанные логин и пароль.',
+                              f'\nP.S. Для входа в личный кабинет платформы selfchamps.com'
+                              f'используй выше указанные данные.',
                          reply_markup=pay_btn('Перейти к оплате💵'))
     await message.delete()
