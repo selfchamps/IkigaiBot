@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 
 from database.cache.storage import cache
@@ -23,7 +24,7 @@ def get_user_lives(chat_id: int) -> int:
     return cache.jget(key=chat_id)['lives']
 
 
-def get_user_status(chat_id: int) -> int:
+def get_user_status(chat_id: int | str) -> int:
     """Функция возвращает статус пользователя"""
     return cache.jget(key=chat_id)['status']
 
@@ -33,7 +34,7 @@ def get_user_tariff(chat_id: int) -> str:
     return cache.jget(key=chat_id)['tariff']
 
 
-def get_user_tz(chat_id: int) -> str:
+def get_user_tz(chat_id: int | str) -> str:
     """Функция возвращает часовой пояс пользователя"""
     return cache.jget(key=chat_id)['tz']
 
@@ -89,7 +90,7 @@ def get_user_day(chat_id: int) -> str:
 
 
 def get_list_day_tasks(chat_id: int) -> list:
-    """Функция возвращает список заданий на текущий день прохождения марафона для конкретного пользователя"""
+    """Функция возвращает список номеров заданий на текущий день прохождения марафона для конкретного пользователя"""
 
     # Текущий день прохождения марафона
     day = get_user_day(chat_id=chat_id)
@@ -100,7 +101,7 @@ def get_list_day_tasks(chat_id: int) -> list:
 
 
 def get_day_data(day_id: int) -> dict:
-    """Возвращает информацию по идентификатору дня"""
+    """Возвращает информацию по идентификатору дня в виде словаря"""
     bot_data = get_bot_data()
     day_data = bot_data['days'][f'{day_id}']
 
@@ -114,8 +115,10 @@ def get_task_by_id(task_id, lang: str = 'ru') -> str:
 
 def get_day_data_by_chat_id(chat_id: int) -> dict:
     """Функция возвращает словарь данных с информацией о дне прохождения марафона"""
-    day = get_user_day(chat_id=chat_id)
-    day_data = get_day_data(day_id=day)
+    # Закоментированный код использовать когда требуется уникальное описание на каждый день
+    # day = get_user_day(chat_id=chat_id)
+    day = datetime.now().weekday()
+    day_data = get_day_data(day_id=day + 4 if day < 4 else day - 3)
 
     return day_data
 
