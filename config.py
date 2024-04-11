@@ -1,10 +1,11 @@
 import logging
 import os
+
 from dotenv import load_dotenv
 
-
 load_dotenv('.env')
-logging.basicConfig(level=logging.INFO)
+# logging.basicConfig(level=logging.INFO)
+logging.basicConfig(filename='bot/bot.log', filemode='w', level=logging.INFO)
 
 # Bot name
 BOT_NAME = 'SunRiser'
@@ -14,6 +15,9 @@ ADMINS = os.getenv("ADMINS").split(" ")
 
 # Telegram
 TOKEN = os.getenv("TOKEN")
+
+# Payment provider
+PAY_TOKEN = os.getenv("PAY_TOKEN")
 
 # Api service
 API_TOKEN = os.getenv("API_TOKEN")
@@ -33,11 +37,15 @@ USER_DATA = 'user_data'
 # Language ru/en
 LANG = 'ru'
 
+# Timer step(sec.)
+T_STEP = 5
+
 # Scheduler
-# DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+# Days of the week for sending assignments
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-# TIMES = ["06:25", "16:23", "05:25", "07:20"]
-TIMES = ["07:00", "08:00", "21:00", "23:40"]
+
+# Time to send informatiin about the day
+TIMES = os.getenv("SEND_TIMES")
 
 # Server timezone
 SERVER_TZ = int(os.getenv("SERVER_TZ"))

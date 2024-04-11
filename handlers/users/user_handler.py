@@ -1,10 +1,11 @@
 """Module providing a function printing python version."""
 from aiogram import F, Router
 from aiogram.filters import Command
-from aiogram.types import Message, LabeledPrice, PreCheckoutQuery, ContentType, CallbackQuery
+from aiogram.types import Message, LabeledPrice, PreCheckoutQuery, CallbackQuery
+
+from config import PAY_TOKEN
 from keyboards.inline_keyboards import get_mian_kb
 from main import bot
-
 
 router = Router()
 
@@ -36,9 +37,9 @@ async def next_btn(callback: CallbackQuery):
 
 
 price = [
-    LabeledPrice(label='Free', amount=1500 * 100),
-    LabeledPrice(label='Group', amount=6000 * 100),
-    LabeledPrice(label='Individual', amount=25000 * 100)
+    LabeledPrice(label='Free', amount=990 * 100),
+    LabeledPrice(label='Group', amount=3000 * 100),
+    LabeledPrice(label='Individual', amount=15000 * 100)
 ]
 
 
@@ -47,7 +48,7 @@ async def all_messages(message: Message):
     await message.answer_invoice(
         title='Free',
         description='Тариф условно бесплатный',
-        provider_token='401643678:TEST:03ceeaf6-ee80-422a-89d0-a96f24b8054e',
+        provider_token=PAY_TOKEN,
         currency='rub',
         need_name=True,
         prices=[price[0]],
@@ -57,7 +58,7 @@ async def all_messages(message: Message):
     await message.answer_invoice(
         title='Group',
         description='Тариф групповой',
-        provider_token='401643678:TEST:03ceeaf6-ee80-422a-89d0-a96f24b8054e',
+        provider_token=PAY_TOKEN,
         currency='rub',
         need_name=True,
         prices=[price[1]],
@@ -67,7 +68,7 @@ async def all_messages(message: Message):
     await message.answer_invoice(
         title='Individual',
         description='Тариф индивидуальный(с наставником)',
-        provider_token='401643678:TEST:03ceeaf6-ee80-422a-89d0-a96f24b8054e',
+        provider_token=PAY_TOKEN,
         currency='rub',
         need_name=True,
         prices=[price[2]],
@@ -84,7 +85,7 @@ async def pre_checkout_process(pre_checkout: PreCheckoutQuery):
 # @router.message(F.content_type == ContentType.SUCCESSFUL_PAYMENT)
 @router.message(F.successful_payment)
 async def successful_pyment(message: Message):
-    await message.answer(text='Оплата прошла успешна!')
+    await message.answer(text='Оплата прошла успешно!')
 
 
 # def register_user_handlers(dp: Dispatcher) -> None:

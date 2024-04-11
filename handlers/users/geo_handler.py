@@ -1,9 +1,9 @@
-from aiogram import F, Router
-from aiogram.types import Message, ReplyKeyboardRemove
-
-from timezonefinder import TimezoneFinder
-import pytz
 import datetime
+
+import pytz
+from aiogram import F, Router
+from aiogram.types import Message
+from timezonefinder import TimezoneFinder
 
 from database.cache.storage import cache
 from services.cache_helpers import get_user_data

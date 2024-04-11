@@ -47,7 +47,7 @@ async def answer_edit_handler(message: Message):
 
 
 @router.edited_message(F.reply_to_message.text.startswith('✏️✅ Задание №'))
-async def answer_edit_handler(message: Message):
+async def answer_edited_handler(message: Message):
     entities = message.reply_to_message.entities
     task_text = message.reply_to_message.text
     chat_id = message.chat.id

@@ -1,3 +1,5 @@
+import uuid
+
 from aiogram import Router
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
@@ -9,8 +11,6 @@ from loader import bot
 from services.cache_helpers import get_user_data
 from states.user_data_state import UserSupportState
 
-import uuid
-
 router = Router()
 
 
@@ -20,7 +20,7 @@ async def trouble_send(message: Message, state: FSMContext):
     msg_text = message.text
 
     if msg_text == 'Отмена':
-        await message.answer(text='Вы отменили действие.', reply_markup=get_support_kb())
+        await message.answer(text='Ты отменил(а) действие.', reply_markup=get_support_kb())
     else:
         try:
             msg_id = uuid.uuid4()
@@ -28,12 +28,12 @@ async def trouble_send(message: Message, state: FSMContext):
             user_data['troubles'].update({f'{msg_id}': msg_text})
             cache.jset(key=chat_id, value=user_data)
             await message.answer(
-                text='Ваше обращение приянто, свяжемся с вами в ближайшее время.',
+                text='Твое обращение приянто, свяжемся с тобой в ближайшее время.',
                 reply_markup=get_support_kb()
             )
             await bot.send_message(
                 # chat_id=1748958616,
-                # chat_id=ADMINS[0],
+                chat_id=ADMINS[0],
                 text=f'🚨<b><i><u>Trouble</u></i></b>🚨\n\n'
                      f'#️<b><i><u>Номер обращения:</u></i></b> {msg_id}\n\n'
                      f'🆔  <b><i><u>Чат id:</u></i></b> {chat_id}\n\n'
@@ -51,7 +51,7 @@ async def idea_send(message: Message, state: FSMContext):
     msg_text = message.text
 
     if message.text == 'Отмена':
-        await message.answer(text='Вы отменили действие.', reply_markup=get_support_kb())
+        await message.answer(text='Ты отменил(а) действие.', reply_markup=get_support_kb())
         await state.clear()
     else:
         try:
@@ -60,14 +60,14 @@ async def idea_send(message: Message, state: FSMContext):
             user_data['ideas'].update({f'{msg_id}': msg_text})
             cache.jset(key=chat_id, value=user_data)
             await message.answer(
-                text='Благодарим Вас за обращение! Ваши идеи, предложения и замечания для нас очень важны и не останутся без внимания.',
+                text='Благодарим за обращение! Твои идеи, предложения и замечания для нас очень важны и не останутся без внимания.',
                 reply_markup=get_support_kb()
             )
             await bot.send_message(
                 # chat_id=1748958616,
                 chat_id=ADMINS[0],
-                text=f'💡<b><i><u>Idea</u></i></b>💡\n\n'
-                     f'#️<b><i><u>Номер обращения:</u></i></b> {msg_id}\n\n'
+                text=f'💡 <b><i><u>Idea</u></i></b>💡\n\n'
+                     f'#️ <b><i><u>Номер обращения:</u></i></b> {msg_id}\n\n'
                      f'🆔 <b><i><u>Чат id:</u></i></b> {chat_id}\n\n'
                      f'💬 <b><i><u>Текст обрщения:</u></i></b>\n{msg_text}'
             )
