@@ -81,6 +81,23 @@ async def write_answer(callback: CallbackQuery, state: FSMContext):
     await state.set_state(AnswerState.answer)
 
 
+@router.message(F.voice)
+async def audio_msg(message: Message):
+    chat_id = message.chat.id
+    file_id = message.voice.file_id
+    file = await bot.get_file(file_id=file_id)
+    file_path = file.file_path
+    try:
+        await bot.download_file(file_path=file_path, destination=f"audio/{chat_id}.mp3")
+        await bot.send_message(chat_id=chat_id, text='Ваш ответ принят!')
+    except Exception as _ex:
+        await bot.send_message(chat_id=chat_id,
+                               text="Что-то пошло не так! Сообщение об ошибке уже направлено администратору.")
+        await bot.send_message(chat_id=ADMINS[0], text=f"Ошибка сохранения аудио ответа. ERORR: {_ex}")
+
+    # await message.reply_voice(voice=file_id, caption='MyFile')
+
+
 @router.message(AnswerState.answer)
 async def ok(message: Message, state: FSMContext):
     await message.answer(text="Ваш ответ принят!")
@@ -139,7 +156,7 @@ async def my_answers(message: Message):
 
             builder2 = InlineKeyboardBuilder()
             builder2.add(
-                InlineKeyboardButton(text=f'Полный текст',
+                InlineKeyboardButton(text='Полный текст',
                                      callback_data=TaskCallback(action='view', data=str(key)).pack()),
             )
 
