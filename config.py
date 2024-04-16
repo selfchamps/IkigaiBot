@@ -13,7 +13,7 @@ logging.basicConfig(filename='bot/bot.log', filemode='w', level=logging.INFO)
 TOKEN = os.getenv("TOKEN")  # Bot token
 PAY_TOKEN = os.getenv("PAY_TOKEN")  # Payment provider
 BOT_NAME = os.getenv("BOT_NAME")  # Bot name
-LANG = os.getenv("LANG")
+LANG = os.getenv("LANGUAGE")
 ADMINS = os.getenv("ADMINS").split(" ")  # Admin list
 
 # Api service
@@ -34,7 +34,7 @@ SERVER_TZ = int(os.getenv("SERVER_TZ"))
 
 # Scheduler
 T_STEP = os.getenv("T_STEP")  # Timer step(sec.)
-DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]  # Days of the week for sending assignments
+DAYS = os.getenv("DAYS").split(" ")  # Days of the week for sending assignments
 TIMES = os.getenv("SEND_TIMES")  # Time to send information about the day
 START_DAY = os.getenv("START_DAY")  # Start trip
 
