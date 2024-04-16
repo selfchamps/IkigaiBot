@@ -4,55 +4,39 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv('.env')
-# logging.basicConfig(level=logging.INFO)
+
+# Log setting
 logging.basicConfig(filename='bot/bot.log', filemode='w', level=logging.INFO)
-
-# Bot name
-BOT_NAME = 'SunRiser'
-
-# Admin list
-ADMINS = os.getenv("ADMINS").split(" ")
+# logging.basicConfig(level=logging.INFO)
 
 # Telegram
-TOKEN = os.getenv("TOKEN")
-
-# Payment provider
-PAY_TOKEN = os.getenv("PAY_TOKEN")
+TOKEN = os.getenv("TOKEN")  # Bot token
+PAY_TOKEN = os.getenv("PAY_TOKEN")  # Payment provider
+BOT_NAME = os.getenv("BOT_NAME")  # Bot name
+LANG = os.getenv("LANG")
+ADMINS = os.getenv("ADMINS").split(" ")  # Admin list
 
 # Api service
 API_TOKEN = os.getenv("API_TOKEN")
 API_URL = os.getenv("API_URL")
 API_HEADERS = eval(os.getenv("API_HEADERS"))
 API_PARAMS = eval(os.getenv("API_PARAMS"))
+BOT_DATA = os.getenv("BOT_DATA")  # URL API(endpoint)
+USER_DATA = os.getenv("USER_DATA")  # URL API(endpoint)
 
 # Redis
 REDIS_HOST = os.getenv("REDIS_HOST")
 REDIS_PORT = os.getenv("REDIS_PORT")
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD")
 
-# URL API
-BOT_DATA = 'bot_data/SunRiser'
-USER_DATA = 'user_data'
-
-# Language ru/en
-LANG = 'ru'
-
-# Timer step(sec.)
-T_STEP = 5
-
-# Scheduler
-# Days of the week for sending assignments
-DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-
-# Time to send informatiin about the day
-TIMES = os.getenv("SEND_TIMES")
-
 # Server timezone
 SERVER_TZ = int(os.getenv("SERVER_TZ"))
 
-# Start marathon
-# START_DAY = int(os.getenv("START_DAY"))
-START_DAY = os.getenv("START_DAY")
+# Scheduler
+T_STEP = os.getenv("T_STEP")  # Timer step(sec.)
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]  # Days of the week for sending assignments
+TIMES = os.getenv("SEND_TIMES")  # Time to send information about the day
+START_DAY = os.getenv("START_DAY")  # Start trip
 
 # User status
 STATUS = {
