@@ -7,6 +7,11 @@ from services.cache_helpers import get_user_lives
 router = Router()
 
 
+@router.message(F.text == "Главное меню")
+async def main_menu(message: Message):
+    await message.answer(text='Добро пожаловать в "Главное меню" !', reply_markup=get_main_menu_kb())
+
+
 @router.message(F.text == 'Жизни ❤️')
 async def get_count_life(message: Message):
     chat_id = message.chat.id
@@ -19,7 +24,7 @@ async def get_count_life(message: Message):
             hearts += '🩶'
 
     await message.answer(text=f'Количество ваших жизней: {lives}')
-    await message.answer(text=f'{hearts}')
+    await message.answer(text=f'{hearts}', reply_markup=buy_life_btn())
 
 
 @router.message(F.text == 'Информация ℹ️')
