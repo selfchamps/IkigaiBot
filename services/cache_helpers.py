@@ -54,8 +54,13 @@ def get_audio_path(step: str | int) -> str | None:
 
 # TODO изменит функцию после изменения структуры данных
 def get_user_step(chat_id: int) -> int:
-    """Возвращает текущий шаг польщователя"""
+    """Возвращает текущий шаг пользователя"""
     return cache.jget(key=chat_id)['step']
+
+
+def get_user_day_by_id(chat_id: int) -> int:
+    """Возвращает текущий день прохождения путешествия"""
+    return cache.jget(key=chat_id)['day']
 
 
 # TODO изменит функцию после изменения структуры данных
