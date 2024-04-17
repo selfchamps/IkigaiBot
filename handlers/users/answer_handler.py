@@ -1,19 +1,17 @@
 import json
 import logging
-from datetime import datetime
 
 from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
+from config import ADMINS
 from database.cache.storage import cache
-from keyboards.reply_keyboards import get_support_kb
 from loader import bot
-from services.cache_helpers import get_user_data, get_bot_data
+from services.cache_helpers import get_user_data, get_bot_data, get_user_tariff
 from services.misc.my_callback_data import MyCallback, TaskCallback
 from states.user import AnswerState
-from states.user_data_state import UserSupportState
 
 router = Router()
 
@@ -108,6 +106,7 @@ async def ok(message: Message, state: FSMContext):
     task_text_html = data['task_text_html']
     text_answer = message.text
     task_text_id = data['msg_id']
+    tariff = get_user_tariff(chat_id=chat_id)
 
     # TODO вынести блок try except в отдельную функцию
     try:
@@ -117,15 +116,25 @@ async def ok(message: Message, state: FSMContext):
 
         user_data = get_user_data(chat_id=chat_id)
         user_data['answers'].update({task_id: text_answer})
-        await message.answer(text=json.dumps(user_data, ensure_ascii=False, indent=4))
+        await bot.send_message(chat_id=ADMINS[0], text=json.dumps(user_data, ensure_ascii=False, indent=4))
         cache.jset(key=chat_id, value=user_data)
 
         # смена статуса (отмечает галочкой сообщения на которые был получен ответ)
         await bot.edit_message_text(chat_id=chat_id, text=f"\U00002705 {task_text_html}", message_id=str(task_text_id))
     except TypeError as _ex:
-        # TODO сделать отправку сообщений об ошибке администратору
-        await message.answer(text="Что-то пошло не так!")
-        logging.exception(_ex)
+        # Сообщение пользователю
+        await message.answer(text="Что-то пошло не так! Сообщение об ошибке уже отправлено администратору.")
+        # Сообщение администратору
+        await bot.send_message(chat_id=ADMINS[0], text=f"ANSWER_ERROR: {chat_id} - {_ex}")
+        logging.exception(f"ANSWER_ERROR: {chat_id} - {_ex}")
+
+    # TODO доработать дублирование сообщений в группу
+    if tariff == 'group':
+        try:
+            # chat_id - id группы в которую будут дублироваться ответы пользователей
+            bot.send_message(chat_id="", text=text_answer)
+        except Exception as _ex:
+            logging.exception(f"REDIRECT_ANSWER_ERROR: {chat_id} - {_ex}")
 
     await state.clear()
 
@@ -133,7 +142,6 @@ async def ok(message: Message, state: FSMContext):
 @router.message(F.text == 'Мои ответы 💬')
 async def my_answers(message: Message):
     tasks = get_bot_data()['tasks']
-    message_id = message.message_id
     chat_id = message.from_user.id
     user_answers = get_user_data(chat_id=chat_id)['answers']
 
