@@ -71,6 +71,16 @@ async def get_login_and_pass(message: Message):
                               f"\nЛогин: {user_data['login']}"
                               f"\nПароль: {user_data['pass']}")
 
+
+@router.message(F.text == 'Личный кабинет 🪪')
+async def get_account(message: Message):
+    chat_id = message.chat.id
+    user_data = get_user_data(chat_id=chat_id)
+    await message.answer(
+        text=f"Для вохода в личный кабинет используйте:"
+             f"\n🪪 <b>Логин</b>: {user_data['login']}"
+             f"\n🔑 <b>Пароль</b>: {user_data['pass']}",
+        reply_markup=redirect_account_btn()
     )
 
 
