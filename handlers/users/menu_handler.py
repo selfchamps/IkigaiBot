@@ -27,10 +27,10 @@ async def get_count_life(message: Message):
     await message.answer(text=f'{hearts}', reply_markup=buy_life_btn())
 
 
-@router.message(F.text == 'Информация ℹ️')
+@router.message(F.text == 'Профиль 👤')
 async def get_menu_info(message: Message):
     await message.answer(
-        text='Здесь вы можете посмотреть информацию о результатах прохождения марафона:',
+        text='В профиле вы можете посмотреть личную информацию и результаты прохождения марафона:',
         reply_markup=get_info_kb()
     )
 
@@ -44,16 +44,19 @@ async def get_menu_settings(message: Message):
 
 
 @router.message(F.text == 'Поддержка ⁉️')
-async def get_menu_settings(message: Message):
+async def get_menu_support(message: Message):
     await message.answer(
         text='В разделе меню "Поддержка" вы можете можете сообщить о возникшей проблеме(в свободной форме) или поделится с нами интересной идеей или предложением',
         reply_markup=get_support_kb()
     )
 
 
-@router.message(F.text == 'В главное меню 🔙')
-async def get_menu_settings(message: Message):
+@router.message(F.text == 'В главное меню ⬅️')
+async def get_main_menu(message: Message):
     await message.answer(
         text='Выберите требуемый пунк меню.',
         reply_markup=get_main_menu_keyboard()
+        reply_markup=get_main_menu_kb()
+    )
+
     )
