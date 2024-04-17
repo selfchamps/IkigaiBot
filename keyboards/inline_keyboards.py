@@ -1,6 +1,6 @@
 """Module providing a function printing python version."""
-from aiogram.utils.keyboard import InlineKeyboardBuilder, InlineKeyboardMarkup
 from aiogram.types import InlineKeyboardButton
+from aiogram.utils.keyboard import InlineKeyboardBuilder, InlineKeyboardMarkup
 
 from services.misc.my_callback_data import MyCallback
 
@@ -22,14 +22,14 @@ def answer_btn(callback) -> InlineKeyboardButton:
     return answer_btn
 
 
-def get_like_kb(task_id) -> InlineKeyboardMarkup:
+def get_like_kb(task_id, answer_button: bool = True) -> InlineKeyboardMarkup:
     """Keyboard of likes and dislikes"""
     builder = InlineKeyboardBuilder()
     builder.add(
         InlineKeyboardButton(text='👍', callback_data=MyCallback(action='like', data=task_id).pack()),
-        InlineKeyboardButton(text='👎', callback_data=MyCallback(action='dislike', data=task_id).pack()),
-        answer_btn(callback='answer')
+        InlineKeyboardButton(text='👎', callback_data=MyCallback(action='dislike', data=task_id).pack())
     )
+    builder.add(answer_btn(callback='answer')) if answer_button else None
     builder.adjust(2)
     return builder.as_markup()
 
