@@ -1,8 +1,9 @@
 from aiogram import Router, F, types
 from aiogram.utils.markdown import hlink
 
-from services.cache_helpers import get_user_step, next_previous, get_description_step
-from keyboards.inline_keyboards import next_btn, reg_btn
+from keyboards.inline_keyboards import next_btn
+from keyboards.reply_keyboards import get_contact_btn
+from services.cache_helpers import get_user_step, next_previous, get_description_step, get_max_step
 
 router = Router()
 
@@ -19,9 +20,7 @@ async def next_button_handler(callback: types.CallbackQuery):
                                            'Если проблема не устранена, обратитесь в поддержку, нажав пкнет меню /help',
                                       reply_markup=types.ReplyKeyboardRemove())
 
-    #TODO user_step == 6, заменить хардкод на == max_step
-    btn = reg_btn(btn_text="Регистрация") if user_step == 6 else next_btn(btn_text="Далее ⏩️")
-    # TODO написать метод обработки сообщений для callback_data="registration"
+    btn = get_contact_btn() if user_step == get_max_step() else next_btn(btn_text="Далее ⏩️")
     text = get_description_step(step=user_step, lang="ru")
 
     await callback.message.answer(text=text.format(
