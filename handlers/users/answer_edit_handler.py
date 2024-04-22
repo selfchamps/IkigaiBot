@@ -4,6 +4,7 @@ import logging
 from aiogram import Router, F
 from aiogram.types import Message
 
+from bot.dialogs import msg
 from database.cache.storage import cache
 from services.cache_helpers import get_user_data
 
@@ -30,7 +31,7 @@ async def answer_edit_handler(message: Message):
     try:
         task_id = entities[0].extract_from(task_text)
         logging.info(msg=text_msg)
-        await message.answer(text=f"Ответ на задание номре: {task_id}, успешно изменен!💫")
+        await message.answer(text=msg.edit_answer.format(task_id=task_id))
 
         # Тестовые данные
         user_data = get_user_data(chat_id=chat_id)
@@ -42,12 +43,12 @@ async def answer_edit_handler(message: Message):
         await message.reply_to_message.edit_text(text=f"✏️{task_text_html}")
 
     except TypeError as _ex:
-        await message.answer(text="Что-то пошло не так, обратитесь к администратору!")
+        await message.answer(text=msg.error)
         logging.exception(_ex)
 
 
 @router.edited_message(F.reply_to_message.text.startswith('✏️✅ Задание №'))
-async def answer_edited_handler(message: Message):
+async def answer_re_edit_handler(message: Message):
     entities = message.reply_to_message.entities
     task_text = message.reply_to_message.text
     chat_id = message.chat.id
@@ -56,7 +57,7 @@ async def answer_edited_handler(message: Message):
     try:
         task_id = entities[0].extract_from(task_text)
         logging.info(msg=text_msg)
-        await message.answer(text=f"Ответ на задание номре: {task_id}, повторно изменен!💫")
+        await message.answer(text=msg.re_edit_anser.format(task_id=task_id))
 
         # Тестовые данные
         user_data = get_user_data(chat_id=chat_id)
@@ -65,5 +66,5 @@ async def answer_edited_handler(message: Message):
         cache.jset(key=chat_id, value=user_data)
 
     except TypeError as _ex:
-        await message.answer(text="Что-то пошло не так, обратитесь к администратору!")
+        await message.answer(text=msg.error)
         logging.exception(_ex)
