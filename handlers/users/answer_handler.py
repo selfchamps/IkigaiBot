@@ -6,6 +6,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
+from bot.dialogs import msg, btn_text
 from config import ADMINS
 from database.cache.storage import cache
 from loader import bot
@@ -27,7 +28,7 @@ async def answer(message: Message):
     try:
         logging.info(msg=task_text)
         task_id = entities[0].extract_from(task_text)
-        await message.answer(text=f"Ответ на задание номре: {task_id}, принят!")
+        await message.answer(text=msg.answer.format(task_id=task_id))
 
         user_data = get_user_data(chat_id=chat_id)
         user_data['answers'].update({task_id: text_msg})
@@ -37,7 +38,7 @@ async def answer(message: Message):
         # смена статуса (отмечает галочкой сообщения на которые был получен ответ)
         await message.reply_to_message.edit_text(f"\U00002705 {task_text_html}")
     except TypeError as _ex:
-        await message.answer(text="Все хуйня, давай по новой!")
+        await message.answer(text=msg.error)
         logging.exception(_ex)
 
     # chat_id = message.chat.id
@@ -51,16 +52,14 @@ async def answer(message: Message):
 @router.message(F.reply_to_message.text.find('✅ Задание №') == 0)
 async def answer_again(message: Message):
     await message.answer(
-        text='Вы уже выполнили это задание, если вы хотите отредактировать свой ответ, тогда найдите его в ленте и '
-             'нажмте "Редактировать" или ✏️'
+        text=msg.task_compete
     )
 
 
 @router.message(F.reply_to_message.text.find('✏️✅ Задание №') == 0)
 async def answer_edit_again(message: Message):
     await message.answer(
-        text='Вы уже выполнили это задание, если вы хотите отредактировать свой ответ, тогда найдите его в ленте и '
-             'нажмте "Редактировать" или ✏️'
+        text=msg.task_compete
     )
 
 
@@ -72,7 +71,7 @@ async def write_answer(callback: CallbackQuery, state: FSMContext):
     entities = callback.message.entities
     task_id = entities[0].extract_from(task_text)
 
-    await callback.message.answer(text='Напишите свой ответ.')
+    await callback.message.answer(text=msg.write_answer)
 
     await state.update_data(
         {'msg_id': msg_id, 'task_id': task_id, 'task_text': task_text, 'task_text_html': task_text_html})
@@ -87,18 +86,18 @@ async def audio_msg(message: Message):
     file_path = file.file_path
     try:
         await bot.download_file(file_path=file_path, destination=f"audio/{chat_id}.mp3")
-        await bot.send_message(chat_id=chat_id, text='Ваш ответ принят!')
+        await bot.send_message(chat_id=chat_id, text=msg.answer_simple)
     except Exception as _ex:
         await bot.send_message(chat_id=chat_id,
-                               text="Что-то пошло не так! Сообщение об ошибке уже направлено администратору.")
-        await bot.send_message(chat_id=ADMINS[0], text=f"Ошибка сохранения аудио ответа. ERORR: {_ex}")
+                               text=msg.error_send_admin)
+        await bot.send_message(chat_id=ADMINS[0], text=msg.error_audio.format(_ex=_ex))
 
     # await message.reply_voice(voice=file_id, caption='MyFile')
 
 
 @router.message(AnswerState.answer)
 async def ok(message: Message, state: FSMContext):
-    await message.answer(text="Ваш ответ принят!")
+    await message.answer(text=msg.answer_simple)
 
     chat_id = message.chat.id
     data = await state.get_data()
@@ -112,7 +111,7 @@ async def ok(message: Message, state: FSMContext):
     try:
         logging.info(msg=task_text)
         task_id = data['task_id']
-        await message.answer(text=f"Ответ на задание номер: {task_id}, принят!")
+        await message.answer(text=msg.answer.format(task_id=task_id))
 
         user_data = get_user_data(chat_id=chat_id)
         user_data['answers'].update({task_id: text_answer})
@@ -123,7 +122,7 @@ async def ok(message: Message, state: FSMContext):
         await bot.edit_message_text(chat_id=chat_id, text=f"\U00002705 {task_text_html}", message_id=str(task_text_id))
     except TypeError as _ex:
         # Сообщение пользователю
-        await message.answer(text="Что-то пошло не так! Сообщение об ошибке уже отправлено администратору.")
+        await message.answer(text=msg.error_send_admin)
         # Сообщение администратору
         await bot.send_message(chat_id=ADMINS[0], text=f"ANSWER_ERROR: {chat_id} - {_ex}")
         logging.exception(f"ANSWER_ERROR: {chat_id} - {_ex}")
@@ -146,7 +145,7 @@ async def my_answers(message: Message):
     user_answers = get_user_data(chat_id=chat_id)['answers']
 
     if user_answers == {}:
-        await message.answer(text="Вы еще не ответили ни на одно задание. 🤷")
+        await message.answer(text=msg.no_answer)
     else:
         for key, value in user_answers.items():
             task = tasks[f'{key}']['text']['ru'][:35]
@@ -158,13 +157,13 @@ async def my_answers(message: Message):
             builder = InlineKeyboardBuilder()
             builder.add(
 
-                InlineKeyboardButton(text='Редактировать',
+                InlineKeyboardButton(text=btn_text.edit,
                                      callback_data=MyCallback(action='edit', data=str(key)).pack()),
             )
 
             builder2 = InlineKeyboardBuilder()
             builder2.add(
-                InlineKeyboardButton(text='Полный текст',
+                InlineKeyboardButton(text=btn_text.full_text,
                                      callback_data=TaskCallback(action='view', data=str(key)).pack()),
             )
 
