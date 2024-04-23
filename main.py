@@ -1,17 +1,14 @@
 """My bot"""
 import asyncio
-# import logging
-# import sys
-# from aiogram import Bot, Dispatcher
-# from aiogram.enums import ParseMode
 
-from loader import bot, dp
-
+from bot.set_bot_commands import set_default_commands
+from config import BOT_DATA
+from database.cache.storage import cache
 from handlers.admin import (
     user_data_handler,
-    list_user_handler
+    list_user_handler,
+    test
 )
-
 from handlers.users import (
     start_handler,
     next_handler,
@@ -21,15 +18,15 @@ from handlers.users import (
     geo_handler,
     like_handler,
     answer_handler,
-    answer_edit_handler
-    )
-from config import BOT_DATA
-from services.scheduler import on_startup
-from bot.set_bot_commands import set_default_commands
-
-from services.notify_admins import on_startup_notify
+    answer_edit_handler,
+    menu_handler,
+    support_handler,
+)
+from loader import bot, dp
 from services.api_service import api
-from database.cache.storage import cache
+from services.notify_admins import on_startup_notify
+from services.scheduler_service import start_scheduler
+from services.scheduler_task import start_timer
 
 
 # dp = Dispatcher()
@@ -52,7 +49,10 @@ async def start_bot() -> None:
         answer_handler.router,
         answer_edit_handler.router,
         user_data_handler.router,
-        list_user_handler.router
+        list_user_handler.router,
+        menu_handler.router,
+        support_handler.router,
+        test.router
     )
 
     # Set bot data in cache
