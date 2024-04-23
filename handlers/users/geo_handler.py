@@ -5,6 +5,7 @@ from aiogram import F, Router
 from aiogram.types import Message
 from timezonefinder import TimezoneFinder
 
+from bot.dialogs import msg
 from database.cache.storage import cache
 from services.cache_helpers import get_user_data
 
@@ -30,4 +31,4 @@ async def location_handler(message: Message):
 
     await message.delete()
     # await message.answer(f"Твой часовой пояс: {timezone_name} {tz_info}", reply_markup=ReplyKeyboardRemove())
-    await message.answer(f"Твой часовой пояс: {timezone_name} {tz_info}")
+    await message.answer(msg.time_zone.format(timezone_name=timezone_name, tz_info=tz_info))
