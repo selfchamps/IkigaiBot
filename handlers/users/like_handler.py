@@ -1,6 +1,7 @@
 from aiogram import Router, F
 from aiogram.types import CallbackQuery
 
+from bot.dialogs import msg
 from services.cache_helpers import set_like_dislike
 from services.misc.my_callback_data import MyCallback
 
@@ -22,11 +23,11 @@ async def __add_reaction(callback: CallbackQuery, callback_data: MyCallback) -> 
     task_id: str | int = callback_data.data
 
     if LIKES.get(task_id) and chat_id in LIKES[task_id]:
-        await callback.answer(text='Спасибо, Вы уже делились с нами вашим мнением.')
+        await callback.answer(text=msg.re_like)
     else:
         LIKES.update({task_id: [chat_id]})
         set_like_dislike(task_id=task_id, param=action)
-        await callback.answer(text='Спасибо! Ваше мнене очень важно.')
+        await callback.answer(text=msg.like)
 
 
 @router.callback_query(MyCallback.filter(F.action == 'like'))
