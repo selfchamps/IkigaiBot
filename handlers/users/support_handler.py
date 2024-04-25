@@ -4,6 +4,7 @@ from aiogram import Router
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
 
+from bot.dialogs import btn_text, msg
 from config import ADMINS
 from database.cache.storage import cache
 from keyboards.reply_keyboards import get_support_kb
@@ -19,8 +20,8 @@ async def trouble_send(message: Message, state: FSMContext):
     chat_id = message.from_user.id
     msg_text = message.text
 
-    if msg_text == 'Отмена':
-        await message.answer(text='Ты отменил(а) действие.', reply_markup=get_support_kb())
+    if msg_text == btn_text.cancel:
+        await message.answer(text=msg.cancel, reply_markup=get_support_kb())
     else:
         try:
             msg_id = uuid.uuid4()
@@ -28,19 +29,16 @@ async def trouble_send(message: Message, state: FSMContext):
             user_data['troubles'].update({f'{msg_id}': msg_text})
             cache.jset(key=chat_id, value=user_data)
             await message.answer(
-                text='Твое обращение приянто, свяжемся с тобой в ближайшее время.',
+                text=msg.contacting_support,
                 reply_markup=get_support_kb()
             )
             await bot.send_message(
                 # chat_id=1748958616,
                 chat_id=ADMINS[0],
-                text=f'🚨<b><i><u>Trouble</u></i></b>🚨\n\n'
-                     f'#️<b><i><u>Номер обращения:</u></i></b> {msg_id}\n\n'
-                     f'🆔  <b><i><u>Чат id:</u></i></b> {chat_id}\n\n'
-                     f'💬 <b><i><u>Текст обрщения:</u></i></b>\n{msg_text}'
+                text=msg.trouble.format(msg_id=msg_id, chat_id=chat_id, msg_text=msg_text)
             )
         except Exception as _ex:
-            await send_exception_msg(admin_chat_id=ADMINS[0], exception=_ex)
+            await send_exception_msg(user_chat_id=chat_id, admin_chat_id=ADMINS[0], exception=_ex)
 
     await state.clear()
 
@@ -50,8 +48,8 @@ async def idea_send(message: Message, state: FSMContext):
     chat_id = message.from_user.id
     msg_text = message.text
 
-    if message.text == 'Отмена':
-        await message.answer(text='Ты отменил(а) действие.', reply_markup=get_support_kb())
+    if message.text == btn_text.cancel:
+        await message.answer(text=msg.cancel, reply_markup=get_support_kb())
         await state.clear()
     else:
         try:
@@ -60,26 +58,24 @@ async def idea_send(message: Message, state: FSMContext):
             user_data['ideas'].update({f'{msg_id}': msg_text})
             cache.jset(key=chat_id, value=user_data)
             await message.answer(
-                text='Благодарим за обращение! Твои идеи, предложения и замечания для нас очень важны и не останутся без внимания.',
+                text='',
                 reply_markup=get_support_kb()
             )
             await bot.send_message(
                 # chat_id=1748958616,
                 chat_id=ADMINS[0],
-                text=f'💡 <b><i><u>Idea</u></i></b>💡\n\n'
-                     f'#️ <b><i><u>Номер обращения:</u></i></b> {msg_id}\n\n'
-                     f'🆔 <b><i><u>Чат id:</u></i></b> {chat_id}\n\n'
-                     f'💬 <b><i><u>Текст обрщения:</u></i></b>\n{msg_text}'
+                text=msg.idea.format(msg_id=msg_id, chat_id=chat_id, msg_text=msg_text)
             )
         except Exception as _ex:
-            await send_exception_msg(admin_chat_id=ADMINS[0], exception=_ex)
+            await send_exception_msg(user_chat_id=chat_id, admin_chat_id=ADMINS[0], exception=_ex)
 
     await state.clear()
 
 
-async def send_exception_msg(admin_chat_id, exception):
-    await bot.send_message(chat_id=admin_chat_id, text='Ой, что-то пошло не так, попробуйте повторить действие позже',
+async def send_exception_msg(user_chat_id, admin_chat_id, exception) -> None:
+    await bot.send_message(chat_id=user_chat_id, text=msg.error_send_admin,
                            reply_markup=get_support_kb())
     # TODO добавить доп.информацию об исключении(chat_id, action...)
-    await bot.send_message(chat_id=admin_chat_id, text=f'⚠️ Ошибка отпрвки сообщений: ```code {exception}```',
+    await bot.send_message(chat_id=admin_chat_id,
+                           text=msg.exception,
                            parse_mode='MarkdownV2')
