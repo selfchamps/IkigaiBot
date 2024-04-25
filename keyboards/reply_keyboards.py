@@ -1,8 +1,17 @@
-from aiogram.utils.keyboard import ReplyKeyboardBuilder, ReplyKeyboardMarkup
 from aiogram.types import KeyboardButton
+from aiogram.utils.keyboard import ReplyKeyboardBuilder, ReplyKeyboardMarkup
+
+from bot.dialogs import btn_text
 
 
-def get_main_menu_keyboard() -> ReplyKeyboardMarkup:
+def get_menu_kb() -> ReplyKeyboardMarkup:
+    """Main menu button"""
+    builder = ReplyKeyboardBuilder()
+    builder.row(KeyboardButton(text="Главное меню"))
+    return builder.as_markup(resize_keyboard=True)
+
+
+def get_main_menu_kb() -> ReplyKeyboardMarkup:
     """Main menu keyboard"""
     builder = ReplyKeyboardBuilder()
     builder.row(
@@ -11,7 +20,7 @@ def get_main_menu_keyboard() -> ReplyKeyboardMarkup:
         KeyboardButton(text="Поддержка ⁉️"),
     )
     builder.adjust(1)
-    return builder.as_markup(resize_keyboard=True, one_time_keyboard=True)
+    return builder.as_markup(resize_keyboard=True)
 
 
 def get_settings_kb() -> ReplyKeyboardMarkup:
@@ -55,7 +64,7 @@ def get_contact_btn() -> ReplyKeyboardMarkup:
     """Registration button"""
     builder = ReplyKeyboardBuilder()
     builder.row(
-        KeyboardButton(text='Отправить свой контакт ☎️', request_contact=True),
+        KeyboardButton(text=btn_text.share_contact, request_contact=True),
         # KeyboardButton(text='Отправить свою локацию 🗺️', request_location=True)
     )
     return builder.as_markup(resize_keyboard=True, one_time_keyboard=True)
