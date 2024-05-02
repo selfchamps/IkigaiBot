@@ -6,6 +6,7 @@ from aiogram.filters import Command
 from aiogram.types import Message, FSInputFile
 from aiogram.utils.markdown import hlink
 
+from bot.dialogs import btn_text, msg
 from database.cache.storage import cache
 from keyboards.inline_keyboards import next_btn, reg_btn
 from keyboards.reply_keyboards import pay_btn
@@ -29,7 +30,7 @@ async def command_start_handler(message: Message) -> None:
     if user is None:  # Проверяем есть ли данные юзера в кэше, если пользователь не обнаружен добавляем его в кэш
         try:
             set_new_user_data(chat_id=chat_id)  # Добавляет user_data в кэш
-            logging.info(msg="Новый пользователь инициирован")
+            logging.info(msg=msg.user_init)
         except Exception as _ex:
             logging.info(msg=f"INIT_USER_ERROR: {_ex}")
 
@@ -40,14 +41,13 @@ async def command_start_handler(message: Message) -> None:
     user_status = get_user_status(chat_id=chat_id)
 
     if user_status == 1:
-        await message.answer(text='Герой, не забудь оплатить путешествие, для этого тебе нужно нажать кнопку'
-                                  ' "Перейти к оплате💵", выбрать тариф и оплатить его.',
-                             reply_markup=pay_btn('Перейти к оплате💵'))
+        await message.answer(text=msg.payment_reminder,
+                             reply_markup=pay_btn(btn_text.pay))
 
     elif user_status == 2:
         weekday = datetime.now().weekday()  # доработать
         delta_weekdays = get_delta_weekday(weekday=weekday, start_point=4)
-        await message.answer(text=f'Количество дней до начала путешествия: {delta_weekdays}')
+        await message.answer(text=msg.days_before_start.format(delta_weekdays=delta_weekdays))
 
     elif user_status == 3:
         day_data = get_day_data_by_chat_id(chat_id=chat_id)
@@ -60,11 +60,11 @@ async def command_start_handler(message: Message) -> None:
     else:
         print(user_status)
         await message.answer(
-            text=text.format(name=first_name if first_name else 'Гость')
+            text=text.format(name=first_name if first_name else msg.guest)
             if user_step == 1 else text.format(prompt=hlink(title='подсказка', url='https://telegra.ph/Xeon-09-26')),
             disable_web_page_preview=True,
             parse_mode="HTML",
-            reply_markup=reg_btn(btn_text="Регистрация") if user_step == 6 else next_btn(btn_text="Далее ⏩️")
+            reply_markup=reg_btn(text=btn_text.registration) if user_step == 6 else next_btn(text=btn_text.next)
         )
         if audio_path is not None:
             logging.info(msg=audio_path)
