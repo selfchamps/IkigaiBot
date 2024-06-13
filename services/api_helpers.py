@@ -1,8 +1,8 @@
 from services.api_service import api
 
 
-def get_profile_data(chat_id: int) -> dict:
-    profile_data = api.get(endpoint=f'user_profile/{chat_id}')
+def get_profile_data(chat_id: int) -> dict | bool:
+    profile_data = api.get(endpoint='user_profile', params={'chat_id': chat_id})['results'][0]
     return profile_data
 
 
@@ -27,5 +27,51 @@ def get_user_phone(chat_id: int) -> str:
 # TODO добавить поле timezone для модели UserProfile на backend
 def get_user_tz(chat_id: int) -> str | bool:
     """Метод возвращает часовой пояс пользователя в формате str. Пример: '+04'"""
-    timezone = get_profile_data(chat_id=chat_id)['timezone']
+    timezone = get_profile_data(chat_id=chat_id)['tz']
     return timezone
+
+
+def get_usr_data(user_id: int) -> dict | bool:
+    user_data = api.get(endpoint=f'user_data/{user_id}')
+    return user_data
+
+
+def get_user_step(user_id: int) -> int:
+    user_step = get_usr_data(user_id=user_id)['step']
+    return user_step
+
+
+def get_user_day(user_id: int) -> int:
+    user_day = get_usr_data(user_id=user_id)['day']
+    return user_day
+
+
+def get_user_leaves(user_id: int) -> int:
+    user_leaves = get_usr_data(user_id=user_id)['leaves']
+    return user_leaves
+
+
+def get_user_freezing():
+    pass
+
+
+def get_user_status():
+    pass
+
+
+def get_user_tariff():
+    pass
+
+
+def get_user_tz():
+    pass
+
+
+def get_user_answers(user_id: int) -> dict:
+    """Метод возвращает список ответров пользователя в формате словаря"""
+    user_answers = get_usr_data(user_id=user_id)['answers']
+    return user_answers
+
+
+def get_user_max_step():
+    pass
