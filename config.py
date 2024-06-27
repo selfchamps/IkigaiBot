@@ -1,6 +1,7 @@
 import logging
 import os
 
+from arq.connections import RedisSettings
 from dotenv import load_dotenv
 
 load_dotenv('.env')
@@ -37,6 +38,9 @@ T_STEP = os.getenv("T_STEP")  # Timer step(sec.)
 DAYS = os.getenv("DAYS").split(" ")  # Days of the week for sending assignments
 TIMES = os.getenv("SEND_TIMES")  # Time to send information about the day
 START_DAY = os.getenv("START_DAY")  # Start trip
+
+# Arq
+POOL_SETTINGS = RedisSettings(host=REDIS_HOST, port=REDIS_PORT, database=1, password=REDIS_PASSWORD)
 
 # User status
 STATUS = {

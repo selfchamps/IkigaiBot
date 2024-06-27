@@ -82,7 +82,7 @@ def get_deadline_time(task_id: int | str) -> str:
 def get_list_chat_id() -> list:
     """Функция возвращает список chat_id всех пользователей"""
     list_keys = cache.jkeys()
-    return [item for item in list_keys if item != 'bot']
+    return [item for item in list_keys if item != 'bot' and item.find('arq')]
 
 
 def get_bot_data():
