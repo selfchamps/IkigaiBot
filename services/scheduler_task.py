@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 from typing import Any
 
+from aiogram import Bot
 from arq import create_pool
 
 from config import TIMES, POOL_SETTINGS
@@ -34,6 +35,11 @@ async def pars_tag(data: dict) -> KeyError | dict[str, Any | None]:
     except KeyError as e:
         return e
     return param
+
+
+async def send_msg(ctx, **kwargs):
+    bot: Bot = ctx['bot']
+    await bot.send_message(**kwargs, parse_mode='HTML')
 
 
 async def send_task(ctx):
@@ -101,7 +107,7 @@ async def send_task(ctx):
                 if current_time(chat_id=chat_id, __format__="%H:%M") == dispatch_time:
                     redis = await create_pool(POOL_SETTINGS)
                     job = await redis.enqueue_job(
-                        function='send_message',
+                        function='send_msg',
                         _defer_by=timedelta(seconds=10),  # Время на которое будет отложено выполнение задания
                         chat_id=chat_id,
                         text=f'Задание №<b>{task}</b>\n' + task_bot['text']['ru'].format(**tags),
