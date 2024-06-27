@@ -1,8 +1,10 @@
 """My bot"""
 import asyncio
 
+from arq import create_pool
+
 from bot.set_bot_commands import set_default_commands
-from config import BOT_DATA
+from config import BOT_DATA, POOL_SETTINGS
 from database.cache.storage import cache
 from handlers.admin import (
     user_data_handler,
@@ -25,8 +27,6 @@ from handlers.users import (
 from loader import bot, dp
 from services.api_service import api
 from services.notify_admins import on_startup_notify
-from services.scheduler_service import start_scheduler
-from services.scheduler_task import start_timer
 
 
 # dp = Dispatcher()
@@ -61,18 +61,17 @@ async def start_bot() -> None:
     # Set default menu commands
     commands_task = set_default_commands(bot=bot)
 
-    # Start bot
-    bot_task = dp.start_polling(bot)
+    redis_pool = await create_pool(settings_=POOL_SETTINGS)
 
-    # Start scheduler
-    scheduler_task = on_startup()
+    # Start bot
+    bot_task = dp.start_polling(bot, arqredis=redis_pool)
 
     # Send a message to admins about the launch of the bot
     notify_task = on_startup_notify(bot=bot)
 
 
     try:
-        await asyncio.gather(commands_task, bot_task, scheduler_task, notify_task)
+        await asyncio.gather(commands_task, bot_task, notify_task)
     except Exception as _ex:
         print(f"Error: {_ex}")
     finally:
