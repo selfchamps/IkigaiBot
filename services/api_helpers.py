@@ -91,7 +91,10 @@ def get_user_tariff():
 
 
 def get_user_answers(user_id: int) -> dict:
-    """Метод возвращает список ответров пользователя в формате словаря"""
+    """
+    Функция возвращает список ответров пользователя в формате словаря
+    Example: {"1": "one", "2": "two"}
+    """
     user_answers = get_usr_data(user_id=user_id)['answers']
     return user_answers
 
