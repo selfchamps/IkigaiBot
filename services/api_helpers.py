@@ -47,6 +47,15 @@ def get_user_tz(chat_id: int) -> str | bool:
     return timezone
 
 
+def get_usr_tz(user_id: int) -> str:
+    """
+    Функция возвращает часовой пояс пользователя в формате строки
+    Example: "+04"
+    """
+    user_tz = get_usr_data(user_id=user_id)['data']['tz']
+    return user_tz
+
+
 def get_usr_data(user_id: int) -> dict | bool:
     user_data = api.get(endpoint=f'user_data/{user_id}')
     return user_data
@@ -76,10 +85,6 @@ def get_user_status():
 
 
 def get_user_tariff():
-    pass
-
-
-def get_user_tz():
     pass
 
 
