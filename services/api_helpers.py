@@ -57,7 +57,7 @@ def get_usr_tz(user_id: int) -> str:
 
 
 def get_usr_data(user_id: int) -> dict | bool:
-    user_data = api.get(endpoint=f'user_data/{user_id}')
+    user_data = api.get(endpoint=f'user_data', params={'user_id': {user_id}})['results'][0]
     return user_data
 
 
@@ -67,7 +67,7 @@ def get_user_step(user_id: int) -> int:
 
 
 def get_user_day(user_id: int) -> int:
-    user_day = get_usr_data(user_id=user_id)['day']
+    user_day = get_usr_data(user_id=user_id)['data']['day']
     return user_day
 
 
