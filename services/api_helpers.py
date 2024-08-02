@@ -80,8 +80,10 @@ def get_user_freezing():
     pass
 
 
-def get_user_status():
-    pass
+def get_user_status(user_id: int) -> str:
+    """Функция возвращает статус пользователя"""
+    status = get_usr_data(user_id=user_id)['data']['status']
+    return status
 
 
 def get_user_tariff():
