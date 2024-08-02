@@ -1,6 +1,22 @@
 from services.api_service import api
 
 
+def get_list_chat_id() -> list[int]:
+    """Функуия возвращает список chat_id поользователей"""
+    pagination: int = 1
+    list_chat_id: list = []
+    while True:
+        list_profile_data: dict = api.get(endpoint='user_profile', params={'page': pagination})
+        for profile_data in list_profile_data['results']:
+            if profile_data['chat_id'] and profile_data['chat_id'] is not None:
+                list_chat_id.append(profile_data['chat_id'])
+        if list_profile_data['next'] is not None:
+            pagination += 1
+        else:
+            break
+    return list_chat_id
+
+
 def get_profile_data(chat_id: int) -> dict | bool:
     profile_data = api.get(endpoint='user_profile', params={'chat_id': chat_id})['results'][0]
     return profile_data
