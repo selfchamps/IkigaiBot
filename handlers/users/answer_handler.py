@@ -65,6 +65,7 @@ async def answer_edit_again(message: Message):
 
 @router.callback_query(F.data == 'answer')
 async def write_answer(callback: CallbackQuery, state: FSMContext):
+    """Метод-обработчик кнопки 'Ответ'"""
     msg_id = callback.message.message_id
     task_text = callback.message.text
     task_text_html = callback.message.html_text
@@ -80,6 +81,7 @@ async def write_answer(callback: CallbackQuery, state: FSMContext):
 
 @router.message(F.voice)
 async def audio_msg(message: Message):
+    """Обработчик голосовых ответов"""
     chat_id = message.chat.id
     file_id = message.voice.file_id
     file = await bot.get_file(file_id=file_id)
