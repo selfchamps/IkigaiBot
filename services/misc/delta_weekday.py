@@ -1,6 +1,7 @@
 from datetime import datetime
 from datetime import timedelta
 
+
 def get_delta_weekday(weekday: int, start_point: int) -> int:
     """
     Функция возвращает количествно дней до начала путешествия
@@ -12,11 +13,13 @@ def get_delta_weekday(weekday: int, start_point: int) -> int:
     return start_point - weekday
 
 
-def get_delta_time(delta_time: float):
+def get_delta_time(__format: str = "%Y %m %d %H:%M", **kwargs):
     """
     Функция возвращает разницу времени с учетом временной дельты
-    @param delta_time: int - временная дельта в минутах
+    @param __format: str
+    @param kwargs: dict - временная дельта в минутах
     @return: datetime
+    Example: get_delta_time(delta_time=4, __format="%H:%M")
     """
-    time = datetime.now() + timedelta(minutes=delta_time)
-    return time.strftime("%H:%M")
+    time = datetime.now() + timedelta(**kwargs)
+    return time.strftime(format=__format)
