@@ -1,10 +1,12 @@
 import json
 import logging
+from datetime import timedelta
 
 from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
+from arq import ArqRedis
 
 from bot.dialogs import msg, btn_text
 from config import ADMINS
@@ -98,7 +100,8 @@ async def audio_msg(message: Message):
 
 
 @router.message(AnswerState.answer)
-async def ok(message: Message, state: FSMContext):
+async def ok(message: Message, state: FSMContext, arqredis: ArqRedis) -> None:
+    """Обработчик ответов пользователя"""
     await message.answer(text=msg.answer_simple)
 
     chat_id = message.chat.id
@@ -115,10 +118,22 @@ async def ok(message: Message, state: FSMContext):
         task_id = data['task_id']
         await message.answer(text=msg.answer.format(task_id=task_id))
 
-        user_data = get_user_data(chat_id=chat_id)
-        user_data['answers'].update({task_id: text_answer})
-        await bot.send_message(chat_id=ADMINS[0], text=json.dumps(user_data, ensure_ascii=False, indent=4))
-        cache.jset(key=chat_id, value=user_data)
+        # Добавляем ответ пользователя в кэш и отправляем его Админу
+        # user_id = get_user_id(chat_id=chat_id)
+        # user_data = get_usr_data(user_id=user_id)
+        # user_data['data']['answers'].update({task_id: text_answer})
+        # api.patch(endpoint=f'user_data/{user_id}', data=user_data)
+        # await bot.send_message(chat_id=ADMINS[0], text=user_id)user_id
+        # await bot.send_message(chat_id=ADMINS[0], text=json.dumps(user_data, ensure_ascii=False, indent=4))
+
+        # Добавляем в очередь задачу на запись ответа пользователя в БД
+        await arqredis.enqueue_job(
+            function="user_answer",
+            _defer_by=timedelta(seconds=1),
+            chat_id=chat_id,
+            task_id=task_id,
+            text_answer=text_answer
+        )
 
         # смена статуса (отмечает галочкой сообщения на которые был получен ответ)
         await bot.edit_message_text(chat_id=chat_id, text=f"\U00002705 {task_text_html}", message_id=str(task_text_id))
