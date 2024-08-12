@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timedelta
 
 from config import SERVER_TZ
-from services.cache_helpers import get_user_tz
+from services.api_helpers import get_user_id, get_usr_tz
 
 
 # TODO объединить в один файл с delta_wekday и изменить название функции на current_day
@@ -13,7 +13,9 @@ def current_time(chat_id: int, __format__: str) -> str:
     @param chat_id: int - telegram id пользователя
     @return: str - день и час в строковом формате
     """
-    tz = get_user_tz(chat_id=chat_id)
+    user_id: int = get_user_id(chat_id=chat_id)
+    tz: str = get_usr_tz(user_id=user_id)
+    # tz = get_user_tz(chat_id=chat_id)
     if tz is not None:
         now = datetime.now() + timedelta(hours=int(tz)) - timedelta(hours=SERVER_TZ)
         return now.strftime(format=__format__)
