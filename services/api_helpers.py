@@ -1,8 +1,12 @@
+from config import BOT_DATA
 from services.api_service import api
 
 
+def get_bot_data() -> dict:
+    return api.get(endpoint=BOT_DATA)
+
 def get_list_chat_id() -> list[int]:
-    """Функуия возвращает список chat_id поользователей"""
+    """Функция возвращает список chat_id пользователей"""
     pagination: int = 1
     list_chat_id: list = []
     while True:
@@ -92,12 +96,18 @@ def get_user_tariff():
 
 def get_user_answers(user_id: int) -> dict:
     """
-    Функция возвращает список ответров пользователя в формате словаря
+    Функция возвращает список ответов пользователя в формате словаря
     Example: {"1": "one", "2": "two"}
     """
     user_answers = get_usr_data(user_id=user_id)['answers']
     return user_answers
 
+
+def get_list_tasks_for_day(chat_id: int) -> list:
+    """Функция возвращает список заданий пользователя на текущий день(user_day)"""
+    user_id = get_user_id(chat_id=chat_id)
+    user_day = get_user_day(user_id=user_id)
+    return get_bot_data()['data']['days'][f'{user_day}']['tasks']
 
 def get_user_max_step():
     pass
