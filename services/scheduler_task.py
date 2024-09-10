@@ -116,37 +116,6 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict):
     # Создаем клавиатуру для ответа
     reply_markup = get_like_kb(task, answer_button=task_data['deadline'] is not None)
 
-                # ---------Логирование--------
-                logging.info(msg=f'list_day_tasks: {list_day_tasks}')
-                logging.info(msg=f'dispatch_time: {dispatch_time}')
-
-                # получаем текст задания по номеру
-                task_bot = bot_data['tasks'][f'{task}']
-
-                # парсим тэги в тексте
-                tags = await pars_tag(bot_data['tasks'][f'{task}'])
-
-                # ---------Логирование--------
-                logging.info(msg=f'tags: {tags}')
-
-                # Создаем задание на отправку задания пользователю
-                if current_time(chat_id=chat_id, __format__="%H:%M") == dispatch_time:
-                    redis = await create_pool(POOL_SETTINGS)
-                    job = await redis.enqueue_job(
-                        function='send_msg',
-                        _defer_by=timedelta(seconds=10),  # Время на которое будет отложено выполнение задания
-                        chat_id=chat_id,
-                        text=f'Задание №<b>{task}</b>\n' + task_bot['text']['ru'].format(**tags),
-                        reply_markup=get_like_kb(task, answer_button=False if deadline is None else True)
-                    )
-                    # ---------Логирование--------
-                    logging.info(msg=f"Задание отправлено пользователю! JOB_ID: {job.job_id}")
-        else:
-            # ---------Логирование--------
-            logging.info(
-                msg='check_time: текущий день или время не соответствуют указанным в conf.py->TIMES и conf.py->DAYS')
-    # ---------Логирование--------
-    logging.info(msg='Send_task. Хозяин, система работает, все показатели в норме!')
     # Создаем отложенное задание на отправку сообщения
     job = await redis.enqueue_job(
         function='send_msg',
@@ -157,3 +126,40 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict):
     )
     logging.info(f"Task {task} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
 
+
+async def next_day(ctx):
+    list_chat_id = list_chat_id_by_status(status=3, chat_id_list=api_helpers.get_list_chat_id())
+
+    for chat_id in list_chat_id:
+        user_id = get_user_id(chat_id=chat_id)
+        day = get_user_day(user_id=user_id)
+        current_day = current_time(chat_id=chat_id, __format__='%w')
+
+        # Проверка на последний день путешествия
+        if day <= 30:
+            # тут все понятно
+            if not (chat_id in DAYS):
+                # Добавляем в словарь DAYS пару {chat_id: current_day}
+                DAYS.update({chat_id: current_time(chat_id=chat_id, __format__='%w')})
+                await bot.send_message(chat_id=929767548,
+                                       text=f"NEXT_DAY: в список добавлен пользователь {chat_id}: {DAYS[chat_id]}")
+
+            # Если условие истинно, то обновляем значение ключа day пользователя на (day += 1)
+            elif int(DAYS[chat_id]) < int(current_day):
+                try:
+                    # Данные пользователя
+                    user_data = get_usr_data(user_id=user_id)
+
+                    # Увеличиваем день на +1
+                    user_data['data'].update({'day': day + 1})
+
+                    # Обновляем данные пользователя
+                    api.patch(endpoint=f'user_data/{user_id}', data=user_data)
+
+                    # Обновляем данные пользователя в кэше
+                    DAYS.update({chat_id: current_day})
+
+                    logging.info(msg=f"NEXT_DAY: {chat_id} данные обновлены")
+
+                except Exception as _ex:
+                    logging.info(msg=f"NEXT_DAY: не удалось обновить данные пользователя. ERROR: {_ex}")

@@ -4,8 +4,7 @@ from arq import cron
 from config import TOKEN, POOL_SETTINGS
 from services.api_helpers import get_user_id, get_usr_data
 from services.api_service import api
-from services.scheduler_task import send_msg
-from services.scheduler_task import send_task
+from services.scheduler_task import send_task, next_day, send_msg
 
 
 async def startup(ctx):
@@ -20,7 +19,8 @@ class WorkerSettings:
     redis_settings = POOL_SETTINGS
     on_startup = startup
     on_shutdown = shutdown
-    functions = [send_msg, send_task]
+    functions = [send_msg, send_task, next_day]
     cron_jobs = [
         cron(send_task, minute=0),
+        cron(next_day, minute=0)
     ]
