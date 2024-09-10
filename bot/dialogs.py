@@ -20,7 +20,7 @@ class Button:
 @dataclass(frozen=True)
 class Message:
     # Registration message
-    registration: str = ("Поздравляю, ты зарегестрировался! 🎉\n\n"
+    registration: str = ("Поздравляю, ты зарегистрировался! 🎉\n\n"
                          "🪪<i> ЛОГИН:</i> <b>{username}</b>\n"
                          "🔑<i> ПАРОЛЬ</i>: <b>{password}</b>\n\n"
                          "P.S. Для входа в личный кабинет платформы selfchamps.com используй выше указанные данные.\n\n"
@@ -56,7 +56,7 @@ class Message:
     days_before_start: str = 'Количество дней до начала: {delta_weekdays}'
 
     # Reply task(answer_handler)
-    answer: str = "Ответ на задание номре: {task_id}, принят!"
+    answer: str = "Ответ на задание номер: {task_id}, принят!"
 
     answer_simple: str = "Твой ответ принят!"
 
@@ -68,9 +68,9 @@ class Message:
     no_answer: str = "Вы еще не ответили ни на одно задание. 🤷"
 
     # Answer_edit(answer_edit_handler)
-    edit_answer: str = "Ответ на задание номре: {task_id}, успешно изменен!💫"
+    edit_answer: str = "Ответ на задание номер: {task_id}, успешно изменен!💫"
 
-    re_edit_anser: str = "Ответ на задание номре: {task_id}, повторно изменен!💫"
+    re_edit_answer: str = "Ответ на задание номер: {task_id}, повторно изменен!💫"
 
     # Errors
     error: str = "Что-то пошло не так, обратитесь к администратору!"
@@ -81,7 +81,7 @@ class Message:
     error_audio: str = "Ошибка сохранения аудио ответа. ERORR: {_ex}"
 
     error_start: str = ("Что-то пошло не так, нажмите /start в меню слева. "
-                        "Если проблема не устранена, обратитесь в поддержку, нажав пкнет меню /help")
+                        "Если проблема не устранена, обратитесь в поддержку, нажав /help")
 
     # Status(registration_handler.py)
     user_status: str = "Статус пользователя: {user_status}."
@@ -98,20 +98,20 @@ class Message:
     trouble: str = ("🚨<b><i><u>Trouble</u></i></b>🚨\n\n"
                     "️#️ <b><i><u>Номер обращения:</u></i></b> {msg_id}\n\n"
                     "🆔  <b><i><u>Чат id:</u></i></b> {chat_id}\n\n"
-                    "💬 <b><i><u>Текст обрщения:</u></i></b>\n{msg_text}")
+                    "💬 <b><i><u>Текст обращения:</u></i></b>\n{msg_text}")
 
     idea: str = ("<b><i><u>Idea</u></i></b>💡\n\n"
                  "#️ <b><i><u>Номер обращения:</u></i></b> {msg_id}\n\n"
                  "🆔 <b><i><u>Чат id:</u></i></b> {chat_id}\n\n"
-                 "💬 <b><i><u>Текст обрщения:</u></i></b>\n{msg_text}")
+                 "💬 <b><i><u>Текст обращения:</u></i></b>\n{msg_text}")
 
-    exception: str = ("⚠️ Ошибка отпрвки сообщений!\n"
+    exception: str = ("\⚠️ Ошибка отправки сообщений!\n"
                       "chat_id: {user_chat_id}\n"
                       "```code {exception}```")
 
     cancel: str = "Ты отменил(а) действие."
 
-    contacting_support: str = "Твое обращение приянто, свяжемся с тобой в ближайшее время."
+    contacting_support: str = "Твое обращение принято, свяжемся с тобой в ближайшее время."
 
     send_idea: str = "Благодарим за обращение! Твои идеи, предложения и замечания для нас очень важны и не останутся без внимания."
 
@@ -119,7 +119,7 @@ class Message:
     time_zone: str = "Твой часовой пояс: {timezone_name} {tz_info}."
 
     # Like/Dislike(like_handler.py)
-    like: str = "Спасибо! Ваше мнене очень важно."
+    like: str = "Спасибо! Ваше мнение очень важно."
     re_like: str = "Спасибо, Вы уже делились с нами вашим мнением."
 
 
