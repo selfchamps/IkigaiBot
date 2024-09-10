@@ -18,7 +18,7 @@ from services.misc.date_time import check_time
 from services.misc.user_current_time import current_time
 from services.misc.user_status import list_chat_id_by_status
 
-DAYS = {}
+DAYS: Dict[int, str] = {}  # Словарь для хранения номера текущего дня для каждого пользователя
 
 
 class DataKeys(Enum):
@@ -57,52 +57,64 @@ async def send_msg(ctx, **kwargs):
 
 
 async def send_task(ctx):
-    # TODO по завершеню тестирования удалить логирование там где это более не требуется.
-    # Получаем список chat_id пользователей со статуслм 3(active) по API
+    """
+    Основная функция для отправки заданий пользователям.
+    Обрабатывает список активных пользователей и отправляет им задания согласно расписанию.
+    """
+    # Получаем список активных пользователей (со статусом 3)
     chat_id_list = list_chat_id_by_status(status=3, chat_id_list=api_helpers.get_list_chat_id())
 
-    # ---------Логирование--------
-    logging.info(msg=f'chat_id_list: {chat_id_list}')
+    # Получаем данные бота и создаем соединение с Redis один раз для оптимизации
+    bot_data = get_bot_data()
+    redis = await create_pool(POOL_SETTINGS)
 
     for chat_id in chat_id_list:
+        # Проверяем, соответствует ли текущий день расписанию для данного пользователя
+        if not check_time(chat_id=chat_id):
+            continue
 
-        # Проверяем совоподает ли текущий день с указаным в config, для каждого пльзователя из chat_id_list
-        check = check_time(chat_id=chat_id)
-        if check:
+        current_time_str = current_time(chat_id=chat_id, __format__='%H:%M')
+        list_day_tasks = get_list_tasks_for_day(chat_id=chat_id)
 
-            # ---------Логирование--------
-            logging.info(msg=f"chat_id: {chat_id}, {check}")
+        # Отправляем информацию о дне, если сейчас время первого задания
+        if current_time_str == TIMES:
+            await send_day_info(chat_id)
 
-            # Список заданий на текущий день)
-            list_day_tasks = get_list_day_tasks(chat_id=chat_id)
+        # Обрабатываем каждое задание для текущего пользователя
+        for task in list_day_tasks:
+            task_data = bot_data['tasks'][str(task)]
+            # Отправляем задание только если текущее время совпадает с временем отправки
+            if current_time_str != task_data['dispatch_time']:
+                continue
 
-            # Здесь проверяем соответствует ли время, времени отправки первого задания
-            # Если условие выполняется, то дополнительно к первому заданию user получит информацию о дне недели
-            if current_time(chat_id=chat_id, __format__='%H:%M') == TIMES:
+            await send_task_message(redis, chat_id, task, task_data)
 
-                # Информация о дне недели
-                day_data = get_day_data_by_chat_id(chat_id=chat_id)
 
-                # Отправка сообщения пользователю с информацией о дне недели
-                await bot.send_message(chat_id=chat_id, text=day_data['name']['ru'], reply_markup=get_menu_kb())
+async def send_day_info(chat_id: int):
+    """
+    Отправляет информацию о текущем дне пользователю.
 
-                # ---------Логирование--------
-                logging.info(msg='Информация о текущем дне недели отправлена')
+    :param chat_id: ID чата пользователя
+    """
+    day_data = get_day_data_by_chat_id(chat_id=chat_id)
+    await bot.send_message(chat_id=chat_id, text=day_data['name']['ru'], reply_markup=get_menu_kb())
 
-            else:
-                print(f" Ткущее время {current_time(chat_id=chat_id, __format__='%H:%M')}, время отправки {TIMES}")
 
-            # проходим по каждому заданию из списка
-            for task in list_day_tasks:
+async def send_task_message(redis, chat_id: int, task: str, task_data: Dict):
+    """
+    Формирует и отправляет сообщение с заданием пользователю.
 
-                # получаем данные бота из кэша
-                bot_data = get_bot_data()
-
-                # получаем время отправки для каждого задания
-                dispatch_time = bot_data['tasks'][f'{task}']['dispatch_time']
-
-                # время на выполнение задания
-                deadline = bot_data['tasks'][f'{task}']['deadline']
+    :param redis: Соединение с Redis
+    :param chat_id: ID чата пользователя
+    :param task: Номер задания
+    :param task_data: Данные задания
+    """
+    # Парсим теги в тексте задания
+    tags = await parse_tags(task_data)
+    # Формируем текст сообщения
+    text = f'Задание №<b>{task}</b>\n{task_data["text"]["ru"].format(**tags)}'
+    # Создаем клавиатуру для ответа
+    reply_markup = get_like_kb(task, answer_button=task_data['deadline'] is not None)
 
                 # ---------Логирование--------
                 logging.info(msg=f'list_day_tasks: {list_day_tasks}')
@@ -135,3 +147,13 @@ async def send_task(ctx):
                 msg='check_time: текущий день или время не соответствуют указанным в conf.py->TIMES и conf.py->DAYS')
     # ---------Логирование--------
     logging.info(msg='Send_task. Хозяин, система работает, все показатели в норме!')
+    # Создаем отложенное задание на отправку сообщения
+    job = await redis.enqueue_job(
+        function='send_msg',
+        _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
+        chat_id=chat_id,
+        text=text,
+        reply_markup=reply_markup
+    )
+    logging.info(f"Task {task} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
+
