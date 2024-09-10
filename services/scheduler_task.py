@@ -1,6 +1,7 @@
 import logging
 from datetime import timedelta
-from typing import Any
+from enum import Enum
+from typing import Any, Dict
 
 from aiogram import Bot
 from arq import create_pool
@@ -10,7 +11,9 @@ from keyboards.inline_keyboards import get_like_kb
 from keyboards.reply_keyboards import get_menu_kb
 from loader import bot
 from services import api_helpers
-from services.cache_helpers import get_bot_data, get_list_day_tasks, get_day_data_by_chat_id
+from services.api_helpers import get_usr_data, get_user_id, get_user_day, get_list_tasks_for_day
+from services.api_service import api
+from services.cache_helpers import get_bot_data, get_day_data_by_chat_id
 from services.misc.date_time import check_time
 from services.misc.user_current_time import current_time
 from services.misc.user_status import list_chat_id_by_status
@@ -18,22 +21,33 @@ from services.misc.user_status import list_chat_id_by_status
 DAYS = {}
 
 
-async def pars_tag(data: dict) -> KeyError | dict[str, Any | None]:
-    """Функция парсинга ключей(подставляемых значений) в тексте"""
+class DataKeys(Enum):
+    PROMPT_URL = 'prompt_url'
+    DEADLINE = 'deadline'
+
+
+async def parse_tags(data: dict) -> dict[str, Any | None]:
+    """
+    Функция парсинга ключей (подставляемых значений) в тексте
+    """
     param = {}
-    prompt = data.get('prompt_url')
-    deadline = data.get('deadline')
-    type_prompt = type(prompt)
-    try:
-        if type_prompt == list:
-            for index, value in enumerate(prompt):
-                param.update({f'prompt{index}': value})
-        elif type_prompt == str:
-            param.update({'prompt': prompt})
-        if deadline:
-            param.update({'deadline': deadline + ' мин.'})
-    except KeyError as e:
-        return e
+    prompt = data.get(DataKeys.PROMPT_URL.value)
+    deadline = data.get(DataKeys.DEADLINE.value)
+
+    # Тип prompt может быть либо строкой, либо списком
+    if isinstance(prompt, list):
+        # Если prompt - список, то перебираем его и добавляем в param
+        for index, value in enumerate(prompt):
+            param[f'{DataKeys.PROMPT_URL.value}{index}'] = value
+    elif isinstance(prompt, str):
+        # Если prompt - строка, то добавляем ее в param
+        param[DataKeys.PROMPT_URL.value] = prompt
+
+    # Если deadline не пустой, то добавляем его в param
+    if deadline:
+        param[DataKeys.DEADLINE.value] = f'{deadline} мин.'
+
+    # Возвращаем param, даже если он пустой
     return param
 
 
