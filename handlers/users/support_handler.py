@@ -41,6 +41,7 @@ async def send_exception_msg(user_chat_id: int, admin_chat_id: int, exception: E
         parse_mode='MarkdownV2'
     )
 
+
 @router.message(UserSupportState.trouble)
 async def trouble_send(message: Message, state: FSMContext) -> None:
     chat_id = message.from_user.id
@@ -58,6 +59,7 @@ async def trouble_send(message: Message, state: FSMContext) -> None:
         await send_exception_msg(chat_id, ADMINS[0], ex)
     finally:
         await state.clear()
+
 
 @router.message(UserSupportState.idea)
 async def idea_send(message: Message, state: FSMContext) -> None:
