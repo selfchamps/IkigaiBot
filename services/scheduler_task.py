@@ -56,6 +56,13 @@ async def send_msg(ctx, **kwargs):
     await bot.send_message(**kwargs, parse_mode='HTML')
 
 
+async def user_answer(ctx, chat_id, task_id, text_answer):
+    user_id = get_user_id(chat_id=chat_id)
+    user_data = get_usr_data(user_id=user_id)
+    user_data['data']['answers'].update({task_id: text_answer})
+    api.patch(endpoint=f'user_data/{user_id}', data=user_data)
+
+
 async def send_task(ctx):
     """
     Основная функция для отправки заданий пользователям.
