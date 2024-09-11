@@ -1,6 +1,8 @@
-from config import API_URL, API_TOKEN
-import requests
 import logging
+
+import requests
+
+from config import API_URL, API_TOKEN
 
 
 class ApiClient:
@@ -31,13 +33,14 @@ class ApiClient:
     def post(self, endpoint: str, data: dict) -> dict | bool:
         return self._request(method='POST', endpoint=endpoint, data=data)
 
-    def patch(self, endpoint: str, data: dict) -> dict | bool:
+    def patch(self, endpoint: str, data: dict, params: dict | None = None) -> dict | bool:
         """
         @param endpoint: /user_data/{user_id}
         @param data: dict
+        @param params: dict | None
         @return: dict | bool
         """
-        return self._request(method='PATCH', endpoint=endpoint, data=data)
+        return self._request(method='PATCH', endpoint=endpoint, data=data, params=params)
 
 
 api = ApiClient(API_URL, API_TOKEN)
