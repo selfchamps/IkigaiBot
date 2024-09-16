@@ -118,6 +118,6 @@ def get_user_max_step():
 def set_like_dislike(task_id: int | str, param: Literal["like", "dislike"]) -> None:
     """Функция записывает количество лайков и дизлайков"""
     tasks_data = get_bot_data()['data']['tasks']
-    reaction_cont = tasks_data[f'{task_id}'][param] + 1
+    reaction_cont = int(tasks_data[f'{task_id}'][param]) + 1
     tasks_data[f'{task_id}'].update({param: f'{reaction_cont}'})
     api.patch(endpoint=BOT_DATA, data={'data': {'tasks': tasks_data}})
