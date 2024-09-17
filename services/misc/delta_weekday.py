@@ -4,7 +4,7 @@ from datetime import timedelta
 
 def get_delta_weekday(weekday: int, start_point: int) -> int:
     """
-    Функция возвращает количествно дней до начала путешествия
+    Функция возвращает количество дней до начала путешествия
     :param weekday: int - текущий день недели(datetime.now().weekday())
     :param start_point: int - день недели с которого начинается старт марафона(Пн-0, Вт-1...Вс-6)
     """
@@ -19,7 +19,7 @@ def get_delta_time(__format: str = "%Y %m %d %H:%M", **kwargs):
     @param __format: str
     @param kwargs: dict - временная дельта в минутах
     @return: datetime
-    Example: get_delta_time(delta_time=4, __format="%H:%M")
+    Example: get_delta_time(minutes=4, __format="%H:%M")
     """
     time = datetime.now() + timedelta(**kwargs)
     return time.strftime(format=__format)
