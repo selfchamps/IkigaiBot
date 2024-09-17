@@ -58,28 +58,28 @@ def get_usr_tz(user_id: int) -> str:
     Функция возвращает часовой пояс пользователя в формате строки
     Example: "+04"
     """
-    user_tz = get_usr_data(user_id=user_id)['data']['tz']
+    user_tz = get_user_data(user_id=user_id)['data']['tz']
     return user_tz
 
 
-def get_usr_data(user_id: int) -> dict | bool:
+def get_user_data(user_id: int) -> dict | bool:
     user_data = api.get(endpoint=f'user_data', params={'user_id': {user_id}})['results'][0]
     return user_data
 
 
 def get_user_step(user_id: int) -> int:
-    user_step = get_usr_data(user_id=user_id)['step']
+    user_step = get_user_data(user_id=user_id)['step']
     return user_step
 
 
 def get_user_day(user_id: int) -> int:
-    user_day = get_usr_data(user_id=user_id)['data']['day']
+    user_day = get_user_data(user_id=user_id)['data']['day']
     return user_day
 
 
-def get_user_leaves(user_id: int) -> int:
-    user_leaves = get_usr_data(user_id=user_id)['leaves']
-    return user_leaves
+def get_user_lives(chat_id: int) -> int:
+    user_lives = get_user_data(user_id=get_user_id(chat_id))['data']['lives']
+    return user_lives
 
 
 def get_user_freezing():
@@ -88,7 +88,7 @@ def get_user_freezing():
 
 def get_user_status(user_id: int) -> str:
     """Функция возвращает статус пользователя"""
-    status = get_usr_data(user_id=user_id)['data']['status']
+    status = get_user_data(user_id=user_id)['data']['status']
     return status
 
 
@@ -101,7 +101,7 @@ def get_user_answers(user_id: int) -> dict:
     Функция возвращает список ответов пользователя в формате словаря
     Example: {"1": "one", "2": "two"}
     """
-    user_answers = get_usr_data(user_id=user_id)['answers']
+    user_answers = get_user_data(user_id=user_id)['answers']
     return user_answers
 
 

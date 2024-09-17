@@ -11,9 +11,9 @@ from keyboards.inline_keyboards import get_like_kb
 from keyboards.reply_keyboards import get_menu_kb
 from loader import bot
 from services import api_helpers
-from services.api_helpers import get_usr_data, get_user_id, get_user_day, get_list_tasks_for_day
+from services.api_helpers import get_user_data, get_user_id, get_user_day, get_list_tasks_for_day, get_day_description
 from services.api_service import api
-from services.cache_helpers import get_bot_data, get_day_data_by_chat_id
+from services.cache_helpers import get_bot_data
 from services.misc.date_time import check_time
 from services.misc.user_current_time import current_time
 from services.misc.user_status import list_chat_id_by_status
@@ -155,7 +155,7 @@ async def next_day(ctx):
             elif int(DAYS[chat_id]) < int(current_day):
                 try:
                     # Данные пользователя
-                    user_data = get_usr_data(user_id=user_id)
+                    user_data = get_user_data(user_id=user_id)
 
                     # Увеличиваем день на +1
                     user_data['data'].update({'day': day + 1})
