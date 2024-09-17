@@ -120,7 +120,7 @@ def get_task_by_id(task_id, lang: str = 'ru') -> str:
 
 def get_day_data_by_chat_id(chat_id: int) -> dict:
     """Функция возвращает словарь данных с информацией о дне прохождения марафона"""
-    # Закоментированный код использовать когда требуется уникальное описание на каждый день
+    # Закомментированный код использовать, это когда требуется уникальное описание на каждый день
     # day = get_user_day(chat_id=chat_id)
     day = datetime.now().weekday()
     day_data = get_day_data(day_id=day + 4 if day < 4 else day - 3)
