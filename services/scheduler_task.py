@@ -58,7 +58,7 @@ async def send_msg(ctx, **kwargs):
 
 async def user_answer(ctx, chat_id, task_id, text_answer):
     user_id = get_user_id(chat_id=chat_id)
-    user_data = get_usr_data(user_id=user_id)
+    user_data = get_user_data(user_id=user_id)
     user_data['data']['answers'].update({task_id: text_answer})
     api.patch(endpoint=f'user_data/{user_id}', data=user_data)
 
@@ -103,8 +103,9 @@ async def send_day_info(chat_id: int):
 
     :param chat_id: ID чата пользователя
     """
-    day_data = get_day_data_by_chat_id(chat_id=chat_id)
-    await bot.send_message(chat_id=chat_id, text=day_data['name']['ru'], reply_markup=get_menu_kb())
+    day_id = int(current_time(chat_id=chat_id, __format__="%w")) + 1
+    description = get_day_description(day_id=day_id)
+    await bot.send_message(chat_id=chat_id, text=description, reply_markup=get_menu_kb())
 
 
 async def send_task_message(redis, chat_id: int, task: str, task_data: Dict):
