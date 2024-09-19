@@ -5,7 +5,8 @@ from aiogram.types import Message
 from keyboards.inline_keyboards import redirect_account_btn, redirect_wheel_btn
 from keyboards.reply_keyboards import get_info_kb, get_settings_kb, get_support_kb, get_main_menu_kb, cancel_btn, \
     buy_life_btn
-from services.cache_helpers import get_user_lives, get_user_data
+from services.api_helpers import get_user_lives
+from services.cache_helpers import get_user_data
 from states.user_data_state import UserSupportState
 
 router = Router()
