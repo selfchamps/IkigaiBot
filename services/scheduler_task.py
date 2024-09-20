@@ -103,7 +103,7 @@ async def send_day_info(chat_id: int):
 
     :param chat_id: ID чата пользователя
     """
-    day_id = int(current_time(chat_id=chat_id, __format__="%w")) + 1
+    day_id = int(current_time(chat_id=chat_id, __format__="%w"))
     description = get_day_description(day_id=day_id)
     await bot.send_message(chat_id=chat_id, text=description, reply_markup=get_menu_kb())
 
