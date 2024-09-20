@@ -8,6 +8,10 @@ def get_bot_data() -> dict:
     return api.get(endpoint=BOT_DATA)
 
 
+def get_task_by_id(task_id: str, lang: str = 'ru') -> str:
+    return get_bot_data()['data']['tasks'][f'{task_id}']['text'][lang]
+
+
 def get_day_description(day_id: int, lang: str = "ru") -> str:
     return get_bot_data()['data']['days'][f'{day_id}']['description'][lang]
 
