@@ -9,7 +9,6 @@ from database.cache.storage import cache
 from handlers.admin import (
     user_data_handler,
     list_user_handler,
-    test
 )
 from handlers.users import (
     start_handler,
@@ -32,6 +31,7 @@ from services.notify_admins import on_startup_notify
 # dp = Dispatcher()
 # bot = Bot(token=TOKEN, parse_mode=ParseMode.HTML)
 
+
 async def start_bot() -> None:
     """
     Entry point
@@ -52,11 +52,10 @@ async def start_bot() -> None:
         list_user_handler.router,
         menu_handler.router,
         support_handler.router,
-        test.router
     )
 
     # Set bot data in cache
-    cache.jset(key='bot', value=api.get(endpoint=BOT_DATA))
+    cache.jset(key="bot", value=api.get(endpoint=BOT_DATA))
 
     # Set default menu commands
     commands_task = set_default_commands(bot=bot)
@@ -69,7 +68,6 @@ async def start_bot() -> None:
     # Send a message to admins about the launch of the bot
     notify_task = on_startup_notify(bot=bot)
 
-
     try:
         await asyncio.gather(commands_task, bot_task, notify_task)
     except Exception as _ex:
@@ -79,7 +77,7 @@ async def start_bot() -> None:
     # Send a message to admins about the startup of the bot
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # TODO настроить логгирование
     # logging.basicConfig(level=logging.INFO, stream=sys.stdout)
     asyncio.run(start_bot())
