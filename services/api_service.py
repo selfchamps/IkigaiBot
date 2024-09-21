@@ -1,4 +1,5 @@
 import logging
+from contextlib import closing
 
 import requests
 
@@ -13,19 +14,19 @@ class ApiClient:
     def _request(self, method: str, endpoint: str, params: dict | None = None, data: dict | None = None) -> dict | bool:
         url = f"{self.base_url}/{endpoint}/"
         token = self.token
-
-        try:
-            response = requests.request(method=method, url=url, params=params, json=data,
-                                        headers={'Content-Type': 'application/json', 'Authorization': f'Token {token}'})
-        except requests.ConnectionError as e:
-            logging.exception(f"URL address: {url}, ConnectionError: {e}")
-            return False
-
-        if response.status_code == 200 or response.status_code == 201:
-            return response.json()
-        else:
-            logging.warning(f"Data retrieval error {response.status_code}. Headers {response.headers}")
-            return False
+        with closing(requests.Session()) as session:
+            try:
+                response = session.request(method=method, url=url, params=params, json=data,
+                                           headers={'Content-Type': 'application/json',
+                                                    'Authorization': f'Token {token}'})
+            except requests.ConnectionError as e:
+                logging.error(f"URL address: {url}, ConnectionError: {e}")
+                return False
+            if response.status_code == 200 or response.status_code == 201:
+                return response.json()
+            else:
+                logging.warning(f"Data retrieval error {response.status_code}. Headers {response.headers}")
+                return False
 
     def get(self, endpoint: str, params: dict | None = None) -> dict | bool:
         return self._request(method='GET', endpoint=endpoint, params=params)
