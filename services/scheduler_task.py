@@ -56,7 +56,10 @@ async def send_msg(ctx, **kwargs):
     await bot.send_message(**kwargs, parse_mode='HTML')
 
 
-async def user_answer(ctx, chat_id, task_id, text_answer):
+async def user_answer(ctx, chat_id: int, task_id: int, text_answer: str) -> None:
+    """
+    Обновляет ответ пользователя в базе данных.
+    """
     user_id = get_user_id(chat_id=chat_id)
     user_data = get_user_data(user_id=user_id)
     user_data['data']['answers'].update({task_id: text_answer})
