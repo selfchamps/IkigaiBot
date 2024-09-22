@@ -12,7 +12,8 @@ from bot.dialogs import msg, btn_text
 from config import ADMINS
 from database.cache.storage import cache
 from loader import bot
-from services.cache_helpers import get_user_data, get_bot_data, get_user_tariff
+from services.api_helpers import get_user_id, get_user_data
+from services.cache_helpers import get_bot_data, get_user_tariff
 from services.misc.my_callback_data import MyCallback, TaskCallback
 from states.user import AnswerState
 
@@ -32,7 +33,8 @@ async def answer(message: Message):
         task_id = entities[0].extract_from(task_text)
         await message.answer(text=msg.answer.format(task_id=task_id))
 
-        user_data = get_user_data(chat_id=chat_id)
+        user_id = get_user_id(chat_id=chat_id)
+        user_data = get_user_data(user_id=user_id)
         user_data['answers'].update({task_id: text_msg})
         await message.answer(text=json.dumps(user_data, ensure_ascii=False, indent=4))
         cache.jset(key=chat_id, value=user_data)
@@ -159,7 +161,8 @@ async def ok(message: Message, state: FSMContext, arqredis: ArqRedis) -> None:
 async def my_answers(message: Message):
     tasks = get_bot_data()['tasks']
     chat_id = message.from_user.id
-    user_answers = get_user_data(chat_id=chat_id)['answers']
+    user_id = get_user_id(chat_id=chat_id)
+    user_answers = get_user_data(user_id=user_id)['data']['answers']
 
     if user_answers == {}:
         await message.answer(text=msg.no_answer)
