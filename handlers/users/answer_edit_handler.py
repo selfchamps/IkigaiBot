@@ -84,3 +84,19 @@ async def view(callback: CallbackQuery, callback_data: TaskCallback):
     )
 
     await callback.message.edit_text(text=task_text, reply_markup=builder.as_markup())
+
+
+@router.callback_query(TaskCallback.filter(F.action == "collapse"))
+async def collapse(callback: CallbackQuery, callback_data: TaskCallback):
+    task_id = callback_data.data
+    task_text = get_task_by_id(task_id=task_id)[:30]
+
+    builder = InlineKeyboardBuilder()
+    builder.add(
+        InlineKeyboardButton(
+            text=f"Полный текст",
+            callback_data=TaskCallback(action="view", data=task_id).pack(),
+        ),
+    )
+
+    await callback.message.edit_text(text=task_text, reply_markup=builder.as_markup())
