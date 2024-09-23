@@ -1,13 +1,15 @@
 import logging
 
 from aiogram import Router, F
+from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from arq import ArqRedis
 
 from bot.dialogs import msg
 from services.api_helpers import get_task_by_id
-from services.misc.my_callback_data import TaskCallback
+from services.misc.my_callback_data import TaskCallback, MyCallback
+from states.user import EditAnswerState
 
 router = Router()
 
@@ -100,3 +102,20 @@ async def collapse(callback: CallbackQuery, callback_data: TaskCallback):
     )
 
     await callback.message.edit_text(text=task_text, reply_markup=builder.as_markup())
+
+
+@router.callback_query(MyCallback.filter(F.action == "edit"))
+async def edit(callback: CallbackQuery, state: FSMContext, callback_data: MyCallback):
+    number = callback_data.data
+    number1 = callback.message.message_id
+
+    # Отправляем сообщение и получаем его id
+    msg_send = await callback.message.answer(
+        text=f"Напишите свой ответ, на задание №{number}"
+    )
+    msg_id = msg_send.message_id
+
+    # Записываем данные в состояние
+    await state.update_data({"msg_id": number1, "msg2": msg_id, "num": number})
+    # Устанавливаем состояние "редиктирование ответа"
+    await state.set_state(EditAnswerState.edited_answer)
