@@ -1,9 +1,13 @@
 import logging
 
 from aiogram import Router, F
-from aiogram.types import Message
+from aiogram.types import Message, CallbackQuery, InlineKeyboardButton
+from aiogram.utils.keyboard import InlineKeyboardBuilder
+from arq import ArqRedis
 
 from bot.dialogs import msg
+from services.api_helpers import get_task_by_id
+from services.misc.my_callback_data import TaskCallback
 
 router = Router()
 
@@ -63,3 +67,20 @@ async def answer_re_edit_handler(message: Message, arqredis: ArqRedis):
     except TypeError as _ex:
         await message.answer(text=msg.error)
         logging.exception(_ex)
+
+
+@router.callback_query(TaskCallback.filter(F.action == "view"))
+async def view(callback: CallbackQuery, callback_data: TaskCallback):
+    task_id = callback_data.data
+    task_text = get_task_by_id(task_id=task_id)
+    task_text = f"Задание №{task_id}\n{task_text}"
+
+    builder = InlineKeyboardBuilder()
+    builder.add(
+        InlineKeyboardButton(
+            text="Свернуть",
+            callback_data=TaskCallback(action="collapse", data=task_id).pack(),
+        )
+    )
+
+    await callback.message.edit_text(text=task_text, reply_markup=builder.as_markup())
