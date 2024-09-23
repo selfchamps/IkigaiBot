@@ -1,24 +1,15 @@
-import json
 import logging
 
 from aiogram import Router, F
 from aiogram.types import Message
 
 from bot.dialogs import msg
-from database.cache.storage import cache
-from services.cache_helpers import get_user_data
 
 router = Router()
 
 
-# @router.edited_message()
-# async def answer_edit_handler(message: Message):
-#     # await message.reply_to_message.edit_text(text=message.text)
-#     await message.answer("Ответ на задание успешно отредактирован")
-
-
-@router.edited_message(F.reply_to_message.text.startswith('✅ Задание №'))
-async def answer_edit_handler(message: Message):
+@router.edited_message(F.reply_to_message.text.startswith("✅ Задание №"))
+async def answer_edit_handler(message: Message, arqredis: ArqRedis):
     entities = message.reply_to_message.entities
     task_text = message.reply_to_message.text
     task_text_html = message.reply_to_message.html_text
@@ -33,11 +24,13 @@ async def answer_edit_handler(message: Message):
         logging.info(msg=text_msg)
         await message.answer(text=msg.edit_answer.format(task_id=task_id))
 
-        # Тестовые данные
-        user_data = get_user_data(chat_id=chat_id)
-        user_data['answers'].update({task_id: text_msg})
-        await message.answer(text=json.dumps(user_data, ensure_ascii=False, indent=4))
-        cache.jset(key=chat_id, value=user_data)
+        # Добавляем в очередь задачу на запись ответа пользователя в БД
+        await arqredis.enqueue_job(
+            function="user_answer",
+            chat_id=chat_id,
+            task_id=task_id,
+            text_answer=text_msg,
+        )
 
         # смена статуса (отмечает галочкой сообщения на которые был получен ответ)
         await message.reply_to_message.edit_text(text=f"✏️{task_text_html}")
@@ -47,8 +40,8 @@ async def answer_edit_handler(message: Message):
         logging.exception(_ex)
 
 
-@router.edited_message(F.reply_to_message.text.startswith('✏️✅ Задание №'))
-async def answer_re_edit_handler(message: Message):
+@router.edited_message(F.reply_to_message.text.startswith("✏️✅ Задание №"))
+async def answer_re_edit_handler(message: Message, arqredis: ArqRedis):
     entities = message.reply_to_message.entities
     task_text = message.reply_to_message.text
     chat_id = message.chat.id
@@ -59,11 +52,13 @@ async def answer_re_edit_handler(message: Message):
         logging.info(msg=text_msg)
         await message.answer(text=msg.re_edit_anser.format(task_id=task_id))
 
-        # Тестовые данные
-        user_data = get_user_data(chat_id=chat_id)
-        user_data['answers'].update({task_id: text_msg})
-        await message.answer(text=json.dumps(user_data, ensure_ascii=False, indent=4))
-        cache.jset(key=chat_id, value=user_data)
+        # Добавляем в очередь задачу на запись ответа пользователя в БД
+        await arqredis.enqueue_job(
+            function="user_answer",
+            chat_id=chat_id,
+            task_id=task_id,
+            text_answer=text_msg,
+        )
 
     except TypeError as _ex:
         await message.answer(text=msg.error)
