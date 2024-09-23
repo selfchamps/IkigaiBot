@@ -7,6 +7,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from arq import ArqRedis
 
 from bot.dialogs import msg
+from loader import bot
 from services.api_helpers import get_task_by_id
 from services.misc.my_callback_data import TaskCallback, MyCallback
 from states.user import EditAnswerState
@@ -119,3 +120,31 @@ async def edit(callback: CallbackQuery, state: FSMContext, callback_data: MyCall
     await state.update_data({"msg_id": number1, "msg2": msg_id, "num": number})
     # Устанавливаем состояние "редиктирование ответа"
     await state.set_state(EditAnswerState.edited_answer)
+
+
+@router.message(EditAnswerState.edited_answer)
+async def change(message: Message, state: FSMContext, arqredis: ArqRedis):
+    # получаем данные из стейта
+    chat_id = message.from_user.id
+    data = await state.get_data()
+    text = message.text
+
+    # Добавляем в очередь задачу на запись ответа пользователя в БД
+    await arqredis.enqueue_job(
+        function="user_answer",
+        chat_id=chat_id,
+        task_id=data["num"],
+        text_answer=text
+    )
+
+    await bot.edit_message_text(
+        text=f'Ответ №{data["num"]}: {text}', chat_id=chat_id, message_id=data["msg_id"]
+    )
+    await bot.edit_message_text(
+        text=f'Ответ на задание №{data["num"]} изменен!\nПрокрутив ленту до задания №{data["num"]} вы можете увидеть результат.',
+        chat_id=chat_id,
+        message_id=data["msg2"],
+    )
+    await message.delete()
+    # Операция завершена очищаем стейт
+    await state.clear()
