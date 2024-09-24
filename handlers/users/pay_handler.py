@@ -46,7 +46,7 @@ async def all_messages(message: Message):
         )
         await message.answer_invoice(
             title=msg.tariff[2],
-            description=msg.tariff_description,
+            description=msg.tariff_description[2],
             payload='individual',
             provider_token=PAY_TOKEN,
             currency='rub',
