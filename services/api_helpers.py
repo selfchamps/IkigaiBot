@@ -57,18 +57,19 @@ def get_user_phone(chat_id: int) -> str:
 
 # TODO добавить поле timezone для модели UserProfile на backend
 def get_user_tz(chat_id: int) -> str | bool:
-    """Метод возвращает часовой пояс пользователя в формате str. Пример: '+04'"""
+    """Метод возвращает часовой пояс пользователя в формате str. Пример: '+4.0'"""
     timezone = get_profile_data(chat_id=chat_id)['tz']
     return timezone
 
 
-def get_usr_tz(user_id: int) -> str:
+def get_usr_tz(chat_id: int) -> float:
     """
-    Функция возвращает часовой пояс пользователя в формате строки
-    Example: "+04"
+    Функция возвращает часовой пояс пользователя
+    Example: "+4.0"
     """
+    user_id = get_user_id(chat_id=chat_id)
     user_tz = get_user_data(user_id=user_id)['data']['tz']
-    return user_tz
+    return float(user_tz)
 
 
 def get_user_data(user_id: int) -> dict | bool:
