@@ -116,7 +116,7 @@ class Message:
     send_idea: str = "Благодарим за обращение! Твои идеи, предложения и замечания для нас очень важны и не останутся без внимания."
 
     # Geo(geo_handler.py)
-    time_zone: str = "Твой часовой пояс: {timezone_name} {tz_info}."
+    time_zone: str = "Твой часовой пояс: {timezone_name} {timezone_offset}"
 
     # Like/Dislike(like_handler.py)
     like: str = "Спасибо! Ваше мнение очень важно."
