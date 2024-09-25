@@ -1,3 +1,4 @@
+import logging
 from typing import Literal
 
 from config import BOT_DATA
@@ -62,14 +63,22 @@ def get_user_tz(chat_id: int) -> str | bool:
     return timezone
 
 
-def get_usr_tz(chat_id: int) -> float:
-    """
-    Функция возвращает часовой пояс пользователя
-    Example: "+4.0"
-    """
+def get_usr_tz(chat_id: int) -> float | None:
+    """Функция возвращает часовой пояс пользователя. Example: '+4.0'"""
     user_id = get_user_id(chat_id=chat_id)
     user_tz = get_user_data(user_id=user_id)['data']['tz']
-    return float(user_tz)
+
+    if user_tz is None:
+        logging.error(f"ERROR_TZ: User-{chat_id} timezone is None")
+        return None
+
+    try:
+        result = float(user_tz)
+    except (ValueError, TypeError):
+        logging.error(f"ERROR_TZ: Invalid user_tz format for user-{chat_id}, received: {user_tz}")
+        return None
+
+    return result
 
 
 def get_user_data(user_id: int) -> dict | bool:
