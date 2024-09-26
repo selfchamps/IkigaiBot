@@ -11,9 +11,12 @@ from arq import ArqRedis
 from bot.dialogs import msg, btn_text
 from config import ADMINS
 from database.cache.storage import cache
+from handlers.users.menu_handler import handler_cancel
+from keyboards.reply_keyboards import cancel_btn_with_icon, get_menu_kb
 from loader import bot
+from services.api_helpers import get_bot_data
 from services.api_helpers import get_user_id, get_user_data
-from services.cache_helpers import get_bot_data, get_user_tariff
+from services.cache_helpers import get_user_tariff
 from services.misc.my_callback_data import MyCallback, TaskCallback
 from states.user import AnswerState
 
@@ -76,7 +79,7 @@ async def write_answer(callback: CallbackQuery, state: FSMContext):
     entities = callback.message.entities
     task_id = entities[0].extract_from(task_text)
 
-    await callback.message.answer(text=msg.write_answer)
+    await callback.message.answer(text=msg.write_answer, reply_markup=cancel_btn_with_icon())
 
     await state.update_data(
         {'msg_id': msg_id, 'task_id': task_id, 'task_text': task_text, 'task_text_html': task_text_html})
@@ -104,13 +107,16 @@ async def audio_msg(message: Message):
 @router.message(AnswerState.answer)
 async def ok(message: Message, state: FSMContext, arqredis: ArqRedis) -> None:
     """Обработчик ответов пользователя"""
-    await message.answer(text=msg.answer_simple)
+    text_answer = message.text
+
+    if text_answer == 'Отмена ❎':
+        await handler_cancel(message=message, state=state, text="Действие отменено.", reply_markup=get_menu_kb())
+        return
 
     chat_id = message.chat.id
     data = await state.get_data()
     task_text = data['task_text']
     task_text_html = data['task_text_html']
-    text_answer = message.text
     task_text_id = data['msg_id']
     tariff = get_user_tariff(chat_id=chat_id)
 
@@ -138,6 +144,7 @@ async def ok(message: Message, state: FSMContext, arqredis: ArqRedis) -> None:
         )
 
         # смена статуса (отмечает галочкой сообщения на которые был получен ответ)
+        await message.answer(text=msg.answer_simple)
         await bot.edit_message_text(chat_id=chat_id, text=f"\U00002705 {task_text_html}", message_id=str(task_text_id))
     except TypeError as _ex:
         # Сообщение пользователю
