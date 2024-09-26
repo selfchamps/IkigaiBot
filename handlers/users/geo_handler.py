@@ -41,8 +41,7 @@ async def location_handler(message: Message):
         timezone_offset = str(datetime.now(tz=tz).utcoffset().total_seconds() / 3600)
 
         await update_user_timezone(chat_id=chat_id, timezone_offset=timezone_offset)
-        await message.delete()
-        await message.answer(msg.time_zone.format(timezone_name=timezone_name, timezone_offset=timezone_offset))
+        await send_timezone_message(message=message, timezone_name=timezone_name, timezone_offset=timezone_offset)
     except ValueError as e:
         logging.error(f"ValueError(TimeZone): {e}")
         await message.answer("Не удалось определить ваш часовой пояс. Попробуйте позже.")
