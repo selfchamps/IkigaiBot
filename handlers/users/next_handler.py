@@ -4,7 +4,8 @@ from aiogram.utils.markdown import hlink
 from bot.dialogs import btn_text, msg
 from keyboards.inline_keyboards import next_btn
 from keyboards.reply_keyboards import get_contact_btn
-from services.cache_helpers import get_user_step, next_previous, get_description_step, get_max_step
+from services.api_helpers import get_description_step, get_user_step, next_previous_step
+from services.cache_helpers import get_max_step
 
 router = Router()
 
@@ -14,7 +15,7 @@ async def next_button_handler(callback: types.CallbackQuery):
     """Next button handler
     """
     chat_id = callback.from_user.id
-    next_previous(chat_id=chat_id, value="next")  # Увеличиваем значение ключа step на 1
+    next_previous_step(chat_id=chat_id, value="next")  # Увеличиваем значение ключа step на 1
     user_step = get_user_step(chat_id=chat_id)
     if user_step is None:
         await callback.message.answer(text=msg.error_start,
