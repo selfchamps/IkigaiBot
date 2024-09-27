@@ -59,7 +59,7 @@ async def get_menu_support(message: Message):
 @router.message(F.text == 'В главное меню ⬅️')
 async def get_main_menu(message: Message):
     await message.answer(
-        text='Выберите требуемый пунк меню.',
+        text='Выберите требуемый пункт меню.',
         reply_markup=get_main_menu_kb()
     )
 
@@ -111,3 +111,9 @@ async def idea(message: Message, state: FSMContext):
         text='Вы можете поделиться с нами своими идеями, замечаниями и предложениями.',
         reply_markup=cancel_btn())
     await state.set_state(UserSupportState.idea)
+
+
+async def handler_cancel(message: Message, state: FSMContext, text: str, **kwargs) -> None:
+    await message.answer(text=text, **kwargs)
+    print('cancel')
+    await state.clear()
