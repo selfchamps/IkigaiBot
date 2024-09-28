@@ -5,7 +5,7 @@ from aiogram.types import CallbackQuery
 
 from bot.dialogs import msg, btn_text
 from keyboards.reply_keyboards import get_contact_btn, pay_btn
-from services.cache_helpers import get_user_status, next_previous
+from services.api_helpers import get_user_status, get_user_id, next_previous_step
 
 router = Router()
 
@@ -13,9 +13,10 @@ router = Router()
 @router.callback_query(F.data == 'registration')
 async def reg_handler(callback: CallbackQuery) -> None:
     chat_id = callback.message.chat.id
-    user_status = get_user_status(chat_id=chat_id)
+    user_id = get_user_id(chat_id=chat_id)
+    user_status = get_user_status(user_id=user_id)
     # next step
-    next_previous(chat_id=chat_id, value="next")
+    next_previous_step(chat_id=chat_id, value="next")
     logging.info(msg=msg.user_status.format(user_status=user_status))
 
     if user_status > 0:
