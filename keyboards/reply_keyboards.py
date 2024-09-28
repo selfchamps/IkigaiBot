@@ -88,6 +88,15 @@ def cancel_btn() -> ReplyKeyboardMarkup:
     return builder.as_markup(resize_keyboard=True, one_time_keyboard=True)
 
 
+def cancel_btn_with_icon() -> ReplyKeyboardMarkup:
+    """Cancel button"""
+    builder = ReplyKeyboardBuilder()
+    builder.row(
+        KeyboardButton(text='Отмена ❎')
+    )
+    return builder.as_markup(resize_keyboard=True, one_time_keyboard=True)
+
+
 def buy_life_btn() -> ReplyKeyboardMarkup:
     """Buy life button"""
     builder = ReplyKeyboardBuilder()
