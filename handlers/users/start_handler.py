@@ -11,9 +11,10 @@ from database.cache.storage import cache
 from keyboards.inline_keyboards import next_btn, reg_btn
 from keyboards.reply_keyboards import pay_btn
 from loader import bot
+from services.api_helpers import (get_description_step, get_audio_path, get_user_step,
+                                  get_user_id, get_user_status, get_day_data_by_chat_id)
 # from keyboards.inline_keyboards import get_mian_kb
-from services.cache_helpers import (get_description_step, get_user_step, set_new_user_data,
-                                    get_day_data_by_chat_id, get_user_status, get_audio_path)
+from services.cache_helpers import set_new_user_data
 from services.misc.delta_weekday import get_delta_weekday
 
 router = Router()
@@ -38,7 +39,8 @@ async def command_start_handler(message: Message) -> None:
     text = get_description_step(step=user_step, lang="ru")
     audio_path = get_audio_path(step=user_step)
 
-    user_status = get_user_status(chat_id=chat_id)
+    user_id = get_user_id(chat_id=chat_id)
+    user_status = get_user_status(user_id=user_id)
 
     if user_status == 1:
         await message.answer(text=msg.payment_reminder,
