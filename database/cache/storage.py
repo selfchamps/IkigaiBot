@@ -1,8 +1,9 @@
-import logging
-import redis
 import json
-
+import logging
 from typing import Dict
+
+import redis
+
 from config import REDIS_HOST, REDIS_PORT, REDIS_PASSWORD
 
 
@@ -24,12 +25,13 @@ class Cache(redis.StrictRedis):
         except ConnectionError as _ex:
             logging.exception(f"Connection error: {_ex}")
 
-    def jget(self, key) -> Dict[str, int] | None:
+    def jget(self, key, default=None) -> Dict[str, int] | None:
         """Return JSON and convert in python-object"""
         try:
             return json.loads(self.get(key)) if self.get(key) else None
         except KeyError as _ex:
             logging.exception(f"Get KeyError: {_ex}")
+            return default
 
 # TODO временный метод
     def jkeys(self) -> Dict[str, int] | None:
