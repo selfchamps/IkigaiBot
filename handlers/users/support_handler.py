@@ -7,17 +7,13 @@ from aiogram.types import Message
 from bot.dialogs import btn_text, msg
 from config import ADMINS
 from database.cache.storage import cache
+from handlers.users.menu_handler import handler_cancel
 from keyboards.reply_keyboards import get_support_kb
 from loader import bot
 from services.cache_helpers import get_user_data
 from states.user_data_state import UserSupportState
 
 router = Router()
-
-
-async def handler_cancel(message: Message, state: FSMContext) -> None:
-    await message.answer(text=msg.cancel, reply_markup=get_support_kb())
-    await state.clear()
 
 
 async def send_message_to_admin(msg_id: uuid.UUID, user_chat_id: int, msg_type: str, msg_text: str) -> None:
@@ -48,7 +44,7 @@ async def trouble_send(message: Message, state: FSMContext) -> None:
     msg_text = message.text
 
     if msg_text == btn_text.cancel:
-        await handler_cancel(message, state)
+        await handler_cancel(message=message, state=state, text=msg.cancel, reply_markup=get_support_kb())
         return
 
     try:
@@ -67,7 +63,7 @@ async def idea_send(message: Message, state: FSMContext) -> None:
     msg_text = message.text
 
     if message.text == btn_text.cancel:
-        await handler_cancel(message, state)
+        await handler_cancel(message=message, state=state, text=msg.cancel, reply_markup=get_support_kb())
         return
 
     try:
