@@ -6,15 +6,15 @@ from services.api_service import api
 
 
 def get_bot_data() -> dict:
-    return api.get(endpoint=BOT_DATA)
+    return api.get(endpoint=BOT_DATA)['data']
 
 
 def get_task_by_id(task_id: str, lang: str = 'ru') -> str:
-    return get_bot_data()['data']['tasks'][f'{task_id}']['text'][lang]
+    return get_bot_data()['tasks'][f'{task_id}']['text'][lang]
 
 
 def get_day_description(day_id: int, lang: str = "ru") -> str:
-    return get_bot_data()['data']['days'][f'{day_id}']['description'][lang]
+    return get_bot_data()['days'][f'{day_id}']['description'][lang]
 
 
 def get_list_chat_id() -> list[int]:
