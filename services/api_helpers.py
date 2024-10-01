@@ -105,14 +105,16 @@ def get_user_freezing():
     pass
 
 
-def get_user_status(user_id: int) -> str:
+def get_user_status(user_id: int) -> int:
     """Функция возвращает статус пользователя"""
     status = get_user_data(user_id=user_id)['data']['status']
     return status
 
 
-def get_user_tariff():
-    pass
+def get_user_tariff(chat_id: int) -> str:
+    user_id = get_user_id(chat_id=chat_id)
+    return get_user_data(user_id=user_id)['data']['tariff']
+
 
 
 def get_user_answers(user_id: int) -> dict:
