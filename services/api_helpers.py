@@ -86,8 +86,10 @@ def get_user_data(user_id: int) -> dict | bool:
     return user_data
 
 
-def get_user_step(user_id: int) -> int:
-    user_step = get_user_data(user_id=user_id)['step']
+def get_user_step(chat_id: int) -> int:
+    """Возвращает текущий шаг пользователя"""
+    user_id = get_user_id(chat_id=chat_id)
+    user_step = get_user_data(user_id=user_id)['data']['step']
     return user_step
 
 
