@@ -132,7 +132,7 @@ def get_list_tasks_for_day(chat_id: int) -> list:
     """Функция возвращает список заданий пользователя на текущий день(user_day)"""
     user_id = get_user_id(chat_id=chat_id)
     user_day = get_user_day(user_id=user_id)
-    return get_bot_data()['data']['days'][f'{user_day}']['tasks']
+    return get_bot_data()['days'][f'{user_day}']['tasks']
 
 def get_user_max_step():
     pass
