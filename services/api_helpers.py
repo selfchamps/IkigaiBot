@@ -144,3 +144,23 @@ def set_like_dislike(task_id: int | str, param: Literal["like", "dislike"]) -> N
     reaction_cont = int(tasks_data[f'{task_id}'][param]) + 1
     tasks_data[f'{task_id}'].update({param: f'{reaction_cont}'})
     api.patch(endpoint=BOT_DATA, data={'data': {'tasks': tasks_data}})
+
+
+ButtonValue = Literal["next", "previous"]
+
+
+def next_previous_step(chat_id: int, value: ButtonValue) -> None:
+    """Записывает обновленное значение ключа step в БД"""
+    user_id = get_user_id(chat_id=chat_id)
+    user_data = get_user_data(user_id=user_id)['data']
+    change_data = _update_step(user_data, value)
+    set_user_data(user_id=user_id, user_data={'data': change_data})
+
+
+def _update_step(user_data: dict, value: ButtonValue) -> dict:
+    """обновляет значение ключа step в словаре user_data в зависимости от значения value"""
+    if value == 'previous' and user_data['step'] > 0:
+        user_data['step'] -= 1
+    elif value == 'next' and user_data['step'] < len(get_bot_data()['intro']):
+        user_data['step'] += 1
+    return user_data
