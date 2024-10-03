@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 from typing import Literal
 
 from config import BOT_DATA
@@ -141,6 +142,15 @@ def get_user_max_step():
 def get_day_data(day_id: int) -> dict:
     """Функция возвращает словарь данных с информацией о дне прохождения марафона"""
     day_data = get_bot_data()['days'][f'{day_id}']
+    return day_data
+
+
+def get_day_data_by_chat_id(chat_id: int) -> dict:
+    """Функция возвращает словарь данных с информацией о дне прохождения марафона"""
+    # Закомментированный код использовать, это когда требуется уникальное описание на каждый день
+    # day = get_user_day(chat_id=chat_id)
+    day = datetime.now().weekday()
+    day_data = get_day_data(day_id=day + 4 if day < 4 else day - 3)
     return day_data
 
 def set_like_dislike(task_id: int | str, param: Literal["like", "dislike"]) -> None:
