@@ -138,6 +138,11 @@ def get_user_max_step():
     pass
 
 
+def get_day_data(day_id: int) -> dict:
+    """Функция возвращает словарь данных с информацией о дне прохождения марафона"""
+    day_data = get_bot_data()['days'][f'{day_id}']
+    return day_data
+
 def set_like_dislike(task_id: int | str, param: Literal["like", "dislike"]) -> None:
     """Функция записывает количество лайков и дизлайков"""
     tasks_data = get_bot_data()['tasks']
