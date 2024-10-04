@@ -165,6 +165,12 @@ def get_audio_path(step: str | int) -> str | None:
     audio_path = get_bot_data()['intro'][f'{step}']['audio_url']
     return audio_path
 
+
+def set_user_data(user_id: int, user_data: dict) -> None:
+    """Функция записывает данные пользователя в БД"""
+    api.patch(endpoint=f'user_data/{user_id}', data=user_data)
+
+
 def set_like_dislike(task_id: int | str, param: Literal["like", "dislike"]) -> None:
     """Функция записывает количество лайков и дизлайков"""
     tasks_data = get_bot_data()['tasks']
