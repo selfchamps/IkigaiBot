@@ -8,7 +8,9 @@ from config import PAY_TOKEN
 from database.cache.storage import cache
 from keyboards.reply_keyboards import get_menu_kb
 from main import bot
-from services.cache_helpers import get_user_status, get_user_tariff
+from services.api_helpers import get_user_id
+from services.api_helpers import get_user_status
+from services.cache_helpers import get_user_tariff
 from services.misc.delta_weekday import get_delta_weekday
 
 router = Router()
@@ -22,7 +24,8 @@ price = [
 @router.message(F.text == 'ПЕРЕЙТИ К ОПЛАТЕ💵')
 async def all_messages(message: Message):
     chat_id = message.from_user.id
-    user_status = get_user_status(chat_id=chat_id)
+    user_id = get_user_id(chat_id=chat_id)
+    user_status = get_user_status(user_id=user_id)
     if user_status == 1:
         await message.answer_invoice(
             title=msg.tariff[0],
