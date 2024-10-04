@@ -159,6 +159,12 @@ def get_description_step(step: str | int, lang: str) -> str:
     description_data = get_bot_data()['intro'][f'{step}']['text'][f'{lang}']
     return description_data
 
+
+def get_audio_path(step: str | int) -> str | None:
+    """Метод возворащает путь к аудио файлу, либо None"""
+    audio_path = get_bot_data()['intro'][f'{step}']['audio_url']
+    return audio_path
+
 def set_like_dislike(task_id: int | str, param: Literal["like", "dislike"]) -> None:
     """Функция записывает количество лайков и дизлайков"""
     tasks_data = get_bot_data()['tasks']
