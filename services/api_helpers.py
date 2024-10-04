@@ -153,6 +153,12 @@ def get_day_data_by_chat_id(chat_id: int) -> dict:
     day_data = get_day_data(day_id=day + 4 if day < 4 else day - 3)
     return day_data
 
+
+def get_description_step(step: str | int, lang: str) -> str:
+    """Метод возвращает текст-описание текущего шага"""
+    description_data = get_bot_data()['intro'][f'{step}']['text'][f'{lang}']
+    return description_data
+
 def set_like_dislike(task_id: int | str, param: Literal["like", "dislike"]) -> None:
     """Функция записывает количество лайков и дизлайков"""
     tasks_data = get_bot_data()['tasks']
