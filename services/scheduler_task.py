@@ -156,7 +156,7 @@ async def next_day(ctx):
                                        text=f"NEXT_DAY: в список добавлен пользователь {chat_id}: {DAYS[chat_id]}")
 
             # Если условие истинно, то обновляем значение ключа day пользователя на (day += 1)
-            elif int(DAYS[chat_id]) < int(current_day):
+            elif int(last_day) != int(current_day):
                 try:
                     # Данные пользователя
                     user_data = get_user_data(user_id=user_id)
