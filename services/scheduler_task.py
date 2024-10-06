@@ -51,6 +51,12 @@ async def parse_tags(data: dict) -> dict[str, Any | None]:
     return param
 
 
+async def send_image(ctx, path, **kwargs):
+    bot: Bot = ctx['bot']
+    photo = FSInputFile(path=path)
+    await bot.send_photo(**kwargs, photo=photo)
+
+
 async def send_msg(ctx, **kwargs):
     bot: Bot = ctx['bot']
     await bot.send_message(**kwargs, parse_mode='HTML')
