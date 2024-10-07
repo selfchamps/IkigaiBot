@@ -59,7 +59,7 @@ async def send_img(ctx, path: str, **kwargs) -> None:
     await bot.send_photo(**kwargs, photo=photo)
 
 
-async def send_msg(ctx, **kwargs):
+async def send_msg(ctx, **kwargs) -> None:
     bot: Bot = ctx['bot']
     await bot.send_message(**kwargs, parse_mode='HTML')
 
@@ -74,7 +74,7 @@ async def user_answer(ctx, chat_id: int, task_id: int, text_answer: str) -> None
     api.patch(endpoint=f'user_data/{user_id}', data=user_data)
 
 
-async def send_task(ctx):
+async def send_task(ctx) -> None:
     """
     Основная функция для отправки заданий пользователям.
     Обрабатывает список активных пользователей и отправляет им задания согласно расписанию.
@@ -108,7 +108,7 @@ async def send_task(ctx):
             await send_task_message(redis, chat_id, task, task_data)
 
 
-async def send_day_info(chat_id: int):
+async def send_day_info(redis, chat_id: int) -> None:
     """
     Отправляет информацию о текущем дне пользователю.
 
@@ -119,7 +119,8 @@ async def send_day_info(chat_id: int):
     await bot.send_message(chat_id=chat_id, text=description, reply_markup=get_menu_kb())
 
 
-async def send_task_message(redis, chat_id: int, task: str, task_data: Dict):
+
+async def send_task_message(redis, chat_id: int, task: str, task_data: Dict) -> None:
     """
     Формирует и отправляет сообщение с заданием пользователю.
 
@@ -146,7 +147,7 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict):
     logging.info(f"Task {task} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
 
 
-async def next_day(ctx):
+async def next_day(ctx) -> None:
     list_chat_id = list_chat_id_by_status(status=3, chat_id_list=api_helpers.get_list_chat_id())
 
     for chat_id in list_chat_id:
