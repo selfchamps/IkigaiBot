@@ -4,6 +4,7 @@ from enum import Enum
 from typing import Any, Dict
 
 from aiogram import Bot
+from aiogram.types import FSInputFile
 from arq import create_pool
 
 from config import TIMES, POOL_SETTINGS
@@ -11,9 +12,10 @@ from keyboards.inline_keyboards import get_like_kb
 from keyboards.reply_keyboards import get_menu_kb
 from loader import bot
 from services import api_helpers
+from services.api_helpers import get_bot_data, get_day_image
 from services.api_helpers import get_user_data, get_user_id, get_user_day, get_list_tasks_for_day, get_day_description
 from services.api_service import api
-from services.cache_helpers import get_bot_data
+from services.cache_helpers import set_weekday, get_weekday
 from services.misc.date_time import check_time
 from services.misc.user_current_time import current_time
 from services.misc.user_status import list_chat_id_by_status
@@ -51,7 +53,7 @@ async def parse_tags(data: dict) -> dict[str, Any | None]:
     return param
 
 
-async def send_image(ctx, path, **kwargs):
+async def send_img(ctx, path: str, **kwargs) -> None:
     bot: Bot = ctx['bot']
     photo = FSInputFile(path=path)
     await bot.send_photo(**kwargs, photo=photo)
