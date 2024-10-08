@@ -112,12 +112,19 @@ async def send_day_info(redis, chat_id: int) -> None:
     """
     Отправляет информацию о текущем дне пользователю.
 
+    :param redis: Соединение с Redis
     :param chat_id: ID чата пользователя
     """
     day_id = int(current_time(chat_id=chat_id, __format__="%w"))
     description = get_day_description(day_id=day_id)
-    await bot.send_message(chat_id=chat_id, text=description, reply_markup=get_menu_kb())
-
+    # Создаем отложенное задание на отправку сообщения
+    await redis.enqueue_job(
+        function='send_msg',
+        _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
+        chat_id=chat_id,
+        text=description,
+        reply_markup=get_menu_kb()
+    )
 
 
 async def send_task_message(redis, chat_id: int, task: str, task_data: Dict) -> None:
