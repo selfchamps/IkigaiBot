@@ -127,9 +127,9 @@ async def send_day_info(redis, chat_id: int) -> None:
     )
 
 
-async def send_task_message(redis, chat_id: int, task: str, task_data: Dict) -> None:
+async def send_task_message(redis, chat_id: int, task: str, task_data: Dict, **kwargs) -> None:
     """
-    Формирует и отправляет сообщение с заданием пользователю.
+    Формирует сообщение и создает задание на отправку пользователю.
 
     :param redis: Соединение с Redis
     :param chat_id: ID чата пользователя
@@ -149,7 +149,8 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict) -> 
         _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
         chat_id=chat_id,
         text=text,
-        reply_markup=reply_markup
+        reply_markup=reply_markup,
+        **kwargs
     )
     logging.info(f"Task {task} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
 
