@@ -154,6 +154,19 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict) -> 
     logging.info(f"Task {task} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
 
 
+async def send_image(redis, chat_id: int, image_url: str, **kwargs) -> None:
+    # Создаем отложенное задание на отправку изображения
+    if image_url is not None:
+        job = await redis.enqueue_job(
+            function='send_img',
+            _defer_by=timedelta(seconds=9),  # Задержка в 9 секунд перед отправкой
+            chat_id=chat_id,
+            path=image_url,
+            **kwargs
+        )
+        logging.info(f"Image {image_url.split("/")[-1]} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
+
+
 async def next_day(ctx) -> None:
     list_chat_id = list_chat_id_by_status(status=3, chat_id_list=api_helpers.get_list_chat_id())
 
