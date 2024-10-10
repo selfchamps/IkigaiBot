@@ -96,11 +96,12 @@ async def send_task(ctx) -> None:
 
         # Отправляем информацию о дне, если сейчас время первого задания
         if current_time_str == TIMES:
-            await send_day_info(chat_id)
+            await send_day_info(redis=redis, chat_id=chat_id)
 
         # Обрабатываем каждое задание для текущего пользователя
         for task in list_day_tasks:
             task_data = bot_data['tasks'][str(task)]
+
             # Отправляем задание только если текущее время совпадает с временем отправки
             if current_time_str != task_data['dispatch_time']:
                 continue
@@ -108,7 +109,7 @@ async def send_task(ctx) -> None:
             await send_task_message(redis, chat_id, task, task_data)
 
 
-async def send_day_info(redis, chat_id: int) -> None:
+async def send_day_info(redis, chat_id: int, **kwargs) -> None:
     """
     Отправляет информацию о текущем дне пользователю.
 
@@ -117,14 +118,30 @@ async def send_day_info(redis, chat_id: int) -> None:
     """
     day_id = int(current_time(chat_id=chat_id, __format__="%w"))
     description = get_day_description(day_id=day_id)
-    # Создаем отложенное задание на отправку сообщения
-    await redis.enqueue_job(
-        function='send_msg',
-        _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
-        chat_id=chat_id,
-        text=description,
-        reply_markup=get_menu_kb()
-    )
+    path = get_day_image(day_id=day_id)
+
+    if path is None:
+        # Создаем отложенное задание на отправку текстового сообщения
+        await redis.enqueue_job(
+            function='send_msg',
+            _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
+            chat_id=chat_id,
+            text=description,
+            reply_markup=get_menu_kb(),
+            **kwargs
+        )
+    else:
+        # Создаем отложенное задание на отправку сообщения с изображением
+        await redis.enqueue_job(
+            function='send_img',
+            _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
+            chat_id=chat_id,
+            path=path,
+            caption=description,
+            parse_mode='HTML',
+            reply_markup=get_menu_kb(),
+            **kwargs
+        )
 
 
 async def send_task_message(redis, chat_id: int, task: str, task_data: Dict, **kwargs) -> None:
