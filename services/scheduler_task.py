@@ -106,7 +106,7 @@ async def send_task(ctx) -> None:
             if current_time_str != task_data['dispatch_time']:
                 continue
 
-            await send_task_message(redis, chat_id, task, task_data)
+            await send_task_message(redis=redis, chat_id=chat_id, task=task, task_data=task_data)
 
 
 async def send_day_info(redis, chat_id: int, **kwargs) -> None:
@@ -153,6 +153,8 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict, **k
     :param task: Номер задания
     :param task_data: Данные задания
     """
+    # url изображения
+    path = task_data["image_url"]
     # Парсим теги в тексте задания
     tags = await parse_tags(task_data)
     # Формируем текст сообщения
@@ -160,21 +162,19 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict, **k
     # Создаем клавиатуру для ответа
     reply_markup = get_like_kb(task, answer_button=task_data['deadline'] is not None)
 
-    # Создаем отложенное задание на отправку сообщения
-    job = await redis.enqueue_job(
-        function='send_msg',
-        _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
-        chat_id=chat_id,
-        text=text,
-        reply_markup=reply_markup,
-        **kwargs
-    )
-    logging.info(f"Task {task} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
-
-
-async def send_image(redis, chat_id: int, image_url: str, **kwargs) -> None:
-    # Создаем отложенное задание на отправку изображения
-    if image_url is not None:
+    if path is None:
+        # Создаем отложенное задание на отправку сообщения
+        job = await redis.enqueue_job(
+            function='send_msg',
+            _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
+            chat_id=chat_id,
+            text=text,
+            reply_markup=reply_markup,
+            **kwargs
+        )
+        logging.info(f"Task {task} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
+    else:
+        # Создаем отложенное задание на отправку сообщения с изображением
         job = await redis.enqueue_job(
             function='send_img',
             _defer_by=timedelta(seconds=9),  # Задержка в 9 секунд перед отправкой
