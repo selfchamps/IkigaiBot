@@ -16,8 +16,8 @@ from services.misc.delta_weekday import get_delta_weekday
 router = Router()
 price = [
     LabeledPrice(label=msg.tariff[0], amount=990 * 100),
-    LabeledPrice(label=msg.tariff[1], amount=3000 * 100),
-    LabeledPrice(label=msg.tariff[2], amount=15000 * 100)
+    LabeledPrice(label=msg.tariff[1], amount=5000 * 100),
+    LabeledPrice(label=msg.tariff[2], amount=20000 * 100)
 ]
 
 
