@@ -18,6 +18,10 @@ def get_day_description(day_id: int, lang: str = "ru") -> str:
     return get_bot_data()['days'][f'{day_id}']['description'][lang]
 
 
+def get_day_image(day_id: int) -> str:
+    return get_bot_data()['days'][f'{day_id}']['image_url']
+
+
 def get_list_chat_id() -> list[int]:
     """Функция возвращает список chat_id пользователей"""
     pagination: int = 1
