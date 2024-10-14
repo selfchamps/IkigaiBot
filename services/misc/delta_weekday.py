@@ -9,7 +9,7 @@ def get_delta_weekday(weekday: int, start_point: int) -> int:
     :param start_point: int - день недели с которого начинается старт марафона(Пн-0, Вт-1...Вс-6)
     """
     if weekday > start_point:
-        return weekday + (6 - weekday)
+        return 8 - weekday
     return start_point - weekday
 
 
