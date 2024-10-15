@@ -158,7 +158,7 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict, **k
     # Парсим теги в тексте задания
     tags = await parse_tags(task_data)
     # Формируем текст сообщения
-    text = f'Задание №<b>{task}</b>\n{task_data["text"]["ru"].format(**tags)}'
+    text = f'Задание №<b>{task}</b>\n\n{task_data["text"]["ru"].format(**tags)}'
     # Создаем клавиатуру для ответа
     reply_markup = get_like_kb(task, answer_button=task_data['deadline'] is not None)
 
@@ -177,12 +177,15 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict, **k
         # Создаем отложенное задание на отправку сообщения с изображением
         job = await redis.enqueue_job(
             function='send_img',
-            _defer_by=timedelta(seconds=9),  # Задержка в 9 секунд перед отправкой
+            _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
             chat_id=chat_id,
-            path=image_url,
+            path=path,
+            caption=text,
+            parse_mode='HTML',
+            reply_markup=reply_markup,
             **kwargs
         )
-        logging.info(f"Image {image_url.split("/")[-1]} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
+        logging.info(f"Image {path.split("/")[-1]} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
 
 
 async def next_day(ctx) -> None:
