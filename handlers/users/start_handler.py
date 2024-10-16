@@ -1,5 +1,4 @@
 import logging
-from datetime import datetime
 
 from aiogram import Router
 from aiogram.filters import Command
@@ -7,6 +6,7 @@ from aiogram.types import Message, FSInputFile
 from aiogram.utils.markdown import hlink
 
 from bot.dialogs import btn_text, msg
+from config import START_DAY
 from database.cache.storage import cache
 from keyboards.inline_keyboards import next_btn, reg_btn
 from keyboards.reply_keyboards import pay_btn
@@ -16,6 +16,7 @@ from services.api_helpers import (get_description_step, get_audio_path, get_user
 # from keyboards.inline_keyboards import get_mian_kb
 from services.cache_helpers import set_new_user_data
 from services.misc.delta_weekday import get_delta_weekday
+from services.misc.user_current_time import current_time
 
 router = Router()
 
@@ -47,15 +48,15 @@ async def command_start_handler(message: Message) -> None:
                              reply_markup=pay_btn(btn_text.pay))
 
     elif user_status == 2:
-        weekday = datetime.now().weekday()  # доработать
-        delta_weekdays = get_delta_weekday(weekday=weekday, start_point=4)
+        current_day = current_time(chat_id=chat_id, __format__='%w')
+        delta_weekdays = get_delta_weekday(weekday=int(current_day), start_point=int(START_DAY))
         await message.answer(text=msg.days_before_start.format(delta_weekdays=delta_weekdays))
 
     elif user_status == 3:
         day_data = get_day_data_by_chat_id(chat_id=chat_id)
         print(day_data)
 
-        await message.answer(text=day_data['name']['ru'])
+        await message.answer(text=day_data['description']['ru'])
         # TODO добавить в бд информацию о днях и ссылку на изображение
         # await bot.send_photo(chat_id=chat_id, photo=' ', caption=day_data['planet']['ru'])
 
