@@ -40,7 +40,7 @@ def get_user_tz(chat_id: int | str) -> str:
 
 
 # TODO решить как будет определятся язык, внутри функции по chat_id или по параметру lang
-def get_description_step(step: str | int, lang) -> str:
+def get_description_step(step: str | int, lang: str) -> str:
     """Метод возвращает текст-описание текущего шага"""
     description_data = cache.jget(key='bot')['data']['intro'][f'{step}']['text'][f'{lang}']
     return description_data
@@ -86,7 +86,7 @@ def get_list_chat_id() -> list:
 
 
 def get_bot_data():
-    return cache.jget(key='bot')['data']
+    return cache.jget(key='bot')
 
 
 def get_user_day(chat_id: int) -> str:
@@ -96,11 +96,10 @@ def get_user_day(chat_id: int) -> str:
 
 def get_list_day_tasks(chat_id: int) -> list:
     """Функция возвращает список номеров заданий на текущий день прохождения марафона для конкретного пользователя"""
-
     # Текущий день прохождения марафона
     day = get_user_day(chat_id=chat_id)
     # Список заданий на текущий день
-    list_day_tasks = cache.jget(key="bot")["data"]["days"][f"{day}"]["tasks"]
+    list_day_tasks = cache.jget(key="bot")["days"][f"{day}"]["tasks"]
 
     return list_day_tasks
 
