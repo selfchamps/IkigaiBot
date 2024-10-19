@@ -56,12 +56,12 @@ async def parse_tags(data: dict) -> dict[str, Any | None]:
 async def send_img(ctx, path: str, **kwargs) -> None:
     bot: Bot = ctx['bot']
     photo = FSInputFile(path=path)
-    await bot.send_photo(**kwargs, photo=photo)
+    await bot.send_photo(**kwargs, photo=photo, protect_content=True)
 
 
 async def send_msg(ctx, **kwargs) -> None:
     bot: Bot = ctx['bot']
-    await bot.send_message(**kwargs, parse_mode='HTML')
+    await bot.send_message(**kwargs, parse_mode='HTML', protect_content=True)
 
 
 async def user_answer(ctx, chat_id: int, task_id: int, text_answer: str) -> None:
