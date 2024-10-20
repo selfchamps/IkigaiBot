@@ -35,7 +35,7 @@ async def get_count_life(message: Message):
 @router.message(F.text == 'Профиль 👤')
 async def get_menu_info(message: Message):
     await message.answer(
-        text='В профиле вы можете посмотреть личную информацию и результаты прохождения марафона:',
+        text='В профиле вы можете посмотреть личную информацию и результаты прохождения путешествия:',
         reply_markup=get_info_kb()
     )
 
