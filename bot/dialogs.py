@@ -34,7 +34,7 @@ class Message:
                           "и соглашаешься с правилами использования бота.")
 
     # Start trip(pay_handler.py)
-    tariff: set = ("ALONE", "GROUP", "INDIVIDUAL")
+    tariff: set = ("ВСЕ САМ", "В КОМАНДЕ", "ИНДИВИДУАЛЬНО")
 
     tariff_description: set = ("Тариф «Один» (без встреч с проводником)",
                                "Тариф «Групповой» (2 встречи с проводником)",
