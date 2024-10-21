@@ -73,16 +73,24 @@ async def answer_edit_again(message: Message):
 @router.callback_query(F.data == 'answer')
 async def write_answer(callback: CallbackQuery, state: FSMContext):
     """Метод-обработчик кнопки 'Ответ'"""
+    if callback.message.text:
+        msg_type = "text"
+        task_text = callback.message.text
+        entities = callback.message.entities
+    else:
+        msg_type = "photo"
+        task_text = callback.message.caption
+        entities = callback.message.caption_entities
+
     msg_id = callback.message.message_id
-    task_text = callback.message.text
     task_text_html = callback.message.html_text
-    entities = callback.message.entities
     task_id = entities[0].extract_from(task_text)
 
     await callback.message.answer(text=msg.write_answer, reply_markup=cancel_btn_with_icon())
 
     await state.update_data(
-        {'msg_id': msg_id, 'task_id': task_id, 'task_text': task_text, 'task_text_html': task_text_html})
+        {'msg_id': msg_id, 'task_id': task_id, 'task_text': task_text, 'task_text_html': task_text_html,
+         'msg_type': msg_type})
     await state.set_state(AnswerState.answer)
 
 
@@ -115,6 +123,7 @@ async def ok(message: Message, state: FSMContext, arqredis: ArqRedis) -> None:
 
     chat_id = message.chat.id
     data = await state.get_data()
+    msg_type = data['msg_type']
     task_text = data['task_text']
     task_text_html = data['task_text_html']
     task_text_id = data['msg_id']
@@ -145,7 +154,12 @@ async def ok(message: Message, state: FSMContext, arqredis: ArqRedis) -> None:
 
         # смена статуса (отмечает галочкой сообщения на которые был получен ответ)
         await message.answer(text=msg.answer_simple)
-        await bot.edit_message_text(chat_id=chat_id, text=f"\U00002705 {task_text_html}", message_id=str(task_text_id))
+
+        if msg_type == "photo":
+            await bot.edit_message_caption(chat_id=chat_id, message_id=str(task_text_id), caption=f"✅ {task_text_html}")
+        else:
+            await bot.edit_message_text(chat_id=chat_id, text=f"\U00002705 {task_text_html}",
+                                        message_id=str(task_text_id))
     except TypeError as _ex:
         # Сообщение пользователю
         await message.answer(text=msg.error_send_admin)
