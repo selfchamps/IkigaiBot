@@ -133,7 +133,6 @@ async def ok(message: Message, state: FSMContext, arqredis: ArqRedis) -> None:
     try:
         logging.info(msg=task_text)
         task_id = data['task_id']
-        await message.answer(text=msg.answer.format(task_id=task_id))
 
         # Добавляем ответ пользователя в кэш и отправляем его Админу
         # user_id = get_user_id(chat_id=chat_id)
@@ -152,18 +151,20 @@ async def ok(message: Message, state: FSMContext, arqredis: ArqRedis) -> None:
             text_answer=text_answer
         )
 
-        # смена статуса (отмечает галочкой сообщения на которые был получен ответ)
-        await message.answer(text=msg.answer_simple)
+        # Сообщение пользователю о полученном ответе
+        await message.answer(text=msg.answer.format(task_id=task_id), reply_markup=get_menu_kb())
 
+        # смена статуса (отмечает галочкой сообщения на которые был получен ответ)
         if msg_type == "photo":
             await bot.edit_message_caption(chat_id=chat_id, message_id=str(task_text_id), caption=f"✅ {task_text_html}")
         else:
             await bot.edit_message_text(chat_id=chat_id, text=f"\U00002705 {task_text_html}",
                                         message_id=str(task_text_id))
     except TypeError as _ex:
-        # Сообщение пользователю
+        # Сообщение пользователю в случае ошибки
         await message.answer(text=msg.error_send_admin)
-        # Сообщение администратору
+
+        # Сообщение администратору в случае ошибки
         await bot.send_message(chat_id=ADMINS[0], text=f"ANSWER_ERROR: {chat_id} - {_ex}")
         logging.exception(f"ANSWER_ERROR: {chat_id} - {_ex}")
 
