@@ -15,7 +15,6 @@ from services import api_helpers
 from services.api_helpers import get_bot_data, get_day_image
 from services.api_helpers import get_user_data, get_user_id, get_user_day, get_list_tasks_for_day, get_day_description
 from services.api_service import api
-from services.cache_helpers import set_weekday, get_weekday
 from services.misc.date_time import check_time
 from services.misc.user_current_time import current_time
 from services.misc.user_status import list_chat_id_by_status
@@ -206,7 +205,7 @@ async def next_day(ctx) -> None:
                                        text=f"NEXT_DAY: в список добавлен пользователь {chat_id}: {DAYS[chat_id]}")
 
             # Если условие истинно, то обновляем значение ключа day пользователя на (day += 1)
-            elif int(last_day) != int(current_day):
+            elif int(DAYS[chat_id]) != int(current_day):
                 try:
                     # Данные пользователя
                     user_data = get_user_data(user_id=user_id)
@@ -223,4 +222,4 @@ async def next_day(ctx) -> None:
                     logging.info(msg=f"NEXT_DAY: {chat_id} данные обновлены")
 
                 except Exception as _ex:
-                    logging.info(msg=f"NEXT_DAY: не удалось обновить данные пользователя. ERROR: {_ex}")
+                    logging.error(msg=f"NEXT_DAY: не удалось обновить данные пользователя. ERROR: {_ex}")
