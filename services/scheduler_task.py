@@ -124,7 +124,7 @@ async def send_day_info(redis, chat_id: int, **kwargs) -> None:
         # Создаем отложенное задание на отправку текстового сообщения
         await redis.enqueue_job(
             function='send_msg',
-            _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
+            _defer_by=timedelta(seconds=5),  # Задержка в 10 секунд перед отправкой
             chat_id=chat_id,
             text=description,
             reply_markup=get_menu_kb(),
@@ -134,7 +134,7 @@ async def send_day_info(redis, chat_id: int, **kwargs) -> None:
         # Создаем отложенное задание на отправку сообщения с изображением
         await redis.enqueue_job(
             function='send_img',
-            _defer_by=timedelta(seconds=10),  # Задержка в 10 секунд перед отправкой
+            _defer_by=timedelta(seconds=5),  # Задержка в 10 секунд перед отправкой
             chat_id=chat_id,
             path=path,
             caption=description,
@@ -185,7 +185,7 @@ async def send_task_message(redis, chat_id: int, task: str, task_data: Dict, **k
             reply_markup=reply_markup,
             **kwargs
         )
-        logging.info(f"Image {path.split("/")[-1]} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
+        logging.info(f"Image {path.split('/')[-1]} sent to chat_id {chat_id}. JOB_ID: {job.job_id}")
 
 
 async def next_day(ctx) -> None:
