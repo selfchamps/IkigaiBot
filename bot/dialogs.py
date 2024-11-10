@@ -120,6 +120,7 @@ class Message:
 
     # Like/Dislike(like_handler.py)
     like: str = "Спасибо! Ваше мнение очень важно."
+    dislike: str = "Спасибо! Ваше мнение очень важно."
     re_like: str = "Спасибо, Вы уже делились с нами вашим мнением."
 
 
