@@ -7,6 +7,7 @@ from bot.set_bot_commands import set_default_commands
 from config import BOT_DATA, POOL_SETTINGS
 from database.cache.storage import cache
 from handlers.admin import (
+    send_task,
     user_data_handler,
     list_user_handler,
 )
@@ -52,6 +53,7 @@ async def start_bot() -> None:
         list_user_handler.router,
         menu_handler.router,
         support_handler.router,
+        send_task.router,
     )
 
     # Set bot data in cache
