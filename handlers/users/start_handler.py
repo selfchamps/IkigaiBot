@@ -9,7 +9,7 @@ from bot.dialogs import btn_text, msg
 from config import START_DAY
 from database.cache.storage import cache
 from keyboards.inline_keyboards import next_btn, reg_btn
-from keyboards.reply_keyboards import pay_btn
+from keyboards.reply_keyboards import pay_btn, get_menu_kb
 from loader import bot
 from services.api_helpers import (get_description_step, get_day_data)
 from services.cache_helpers import get_user_step, get_audio_path, get_description_step, get_user_status
@@ -56,7 +56,7 @@ async def command_start_handler(message: Message) -> None:
         current_day = int(current_time(chat_id=chat_id, __format__='%w'))
         day_data = get_day_data(day_id=current_day)
 
-        await message.answer(text=day_data['description']['ru'])
+        await message.answer(text=day_data['description']['ru'], reply_markup=get_menu_kb())
         # TODO добавить в бд информацию о днях и ссылку на изображение
         # await bot.send_photo(chat_id=chat_id, photo=' ', caption=day_data['planet']['ru'])
 
