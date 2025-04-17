@@ -20,7 +20,7 @@ async def main_menu(message: Message):
 @router.message(F.text == 'Жизни ❤️')
 async def get_count_life(message: Message):
     chat_id = message.chat.id
-    lives = get_user_lives(chat_id=chat_id)
+    lives = int(get_user_lives(chat_id=chat_id))
     hearts = ''
     for item in range(1, 4):
         if item <= lives:
